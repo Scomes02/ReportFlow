@@ -42,6 +42,7 @@ return [
     'debug' => (bool) env('APP_DEBUG', false),
 
     'demo_user_password' => env('DEMO_USER_PASSWORD', 'password'),
+    'public_demo_access' => (bool) env('APP_PUBLIC_DEMO_ACCESS', false),
 
     /*
     |--------------------------------------------------------------------------

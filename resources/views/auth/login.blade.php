@@ -72,7 +72,7 @@
                     </div>
                 </form>
 
-                @if (app()->environment(['local', 'testing']))
+                @if (app()->environment(['local', 'testing']) || config('app.public_demo_access'))
                 <!-- Credenciales de prueba -->
                 <div class="mt-6 pt-5 border-t border-gray-200">
                     <p class="text-xs text-gray-500 text-center mb-3">

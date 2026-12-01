@@ -21,6 +21,8 @@ services:
         sync: false
       - key: APP_2FA_DEMO
         value: "false"
+      - key: APP_PUBLIC_DEMO_ACCESS
+        value: "true"
       - key: DEV_LOGINS
         value: "false"
       - key: DB_CONNECTION
@@ -46,9 +48,9 @@ services:
       - key: DCM4CHEE_ENABLED
         value: "false"
       - key: RENDER_DEMO_SEED
-        value: "false"
+        value: "true"
       - key: DEMO_USER_PASSWORD
-        generateValue: true
+        value: password
 
 databases:
   - name: reportflow-demo-db

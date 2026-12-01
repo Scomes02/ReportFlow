@@ -61,6 +61,7 @@ class UsuariosDemoSeeder extends Seeder
                     'especialidad_id' => $especialidadId,
                 ]
             );
+            $this->applyPublicDemoCredentials($usuario);
 
             // Si el usuario ya existía pero no tenía especialidad asignada, la actualizamos
             if ($especialidadId && ! $usuario->especialidad_id) {
@@ -72,7 +73,7 @@ class UsuariosDemoSeeder extends Seeder
         }
 
         foreach ($tecnicos as $datos) {
-            $usuarios['tecnicos'][] = User::firstOrCreate(
+            $usuario = User::firstOrCreate(
                 ['email' => $datos['email']],
                 [
                     'name' => $datos['name'],
@@ -80,10 +81,12 @@ class UsuariosDemoSeeder extends Seeder
                     'role' => 'tecnico',
                 ]
             );
+            $this->applyPublicDemoCredentials($usuario);
+            $usuarios['tecnicos'][] = $usuario;
         }
 
         foreach ($administrativos as $datos) {
-            $usuarios['administrativos'][] = User::firstOrCreate(
+            $usuario = User::firstOrCreate(
                 ['email' => $datos['email']],
                 [
                     'name' => $datos['name'],
@@ -91,8 +94,22 @@ class UsuariosDemoSeeder extends Seeder
                     'role' => $datos['role'],
                 ]
             );
+            $this->applyPublicDemoCredentials($usuario);
+            $usuarios['administrativos'][] = $usuario;
         }
 
         return $usuarios;
+    }
+
+    private function applyPublicDemoCredentials(User $user): void
+    {
+        if (! config('app.public_demo_access')) {
+            return;
+        }
+
+        $user->forceFill([
+            'password' => config('app.demo_user_password'),
+            'two_factor_enabled' => false,
+        ])->save();
     }
 }
