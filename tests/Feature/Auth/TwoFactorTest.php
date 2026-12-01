@@ -134,4 +134,26 @@ class TwoFactorTest extends TestCase
 
         Mail::assertSent(CodigoDobleFactor::class);
     }
+
+    public function test_reenvio_durante_el_periodo_de_espera_muestra_un_aviso_en_vez_de_429(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create([
+            'email' => 'medico@reportflow.local',
+            'role' => 'medico',
+        ]);
+        $session = ['auth.2fa.user_id' => $user->id];
+
+        $this->withSession($session)
+            ->post(route('2fa.resend'))
+            ->assertRedirect();
+
+        $this->withSession($session)
+            ->post(route('2fa.resend'))
+            ->assertRedirect()
+            ->assertSessionHasErrors('codigo');
+
+        Mail::assertSent(CodigoDobleFactor::class, 1);
+    }
 }

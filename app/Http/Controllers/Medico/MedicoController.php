@@ -360,17 +360,23 @@ class MedicoController extends Controller
             'image/webp',
             'image/gif',
             'image/bmp',
+            'image/svg+xml',
         ];
         $esInline = in_array($mime, $tiposInline, true);
+        $headers = [
+            'Content-Disposition' => ($esInline ? 'inline' : 'attachment') . '; filename="' . $nombre . '"',
+            'Content-Type' => $esInline ? $mime : 'application/octet-stream',
+            'X-Content-Type-Options' => 'nosniff',
+        ];
+
+        if ($mime === 'image/svg+xml') {
+            $headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+        }
 
         return Storage::disk($archivo->disco)->response(
             $archivo->path,
             $nombre,
-            [
-                'Content-Disposition' => ($esInline ? 'inline' : 'attachment') . '; filename="' . $nombre . '"',
-                'Content-Type' => $esInline ? $mime : 'application/octet-stream',
-                'X-Content-Type-Options' => 'nosniff',
-            ]
+            $headers
         );
     }
 

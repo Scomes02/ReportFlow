@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Str;
-use PDO;
+//use PDO;
 use Pdo\Mysql;
 
 // Pdo\Mysql::ATTR_SSL_CA solo existe en PHP >= 8.4, pero el proyecto admite

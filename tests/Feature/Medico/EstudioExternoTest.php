@@ -17,6 +17,51 @@ class EstudioExternoTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_medico_puede_ver_imagen_svg_inline_con_csp_restrictiva(): void
+    {
+        Storage::fake('estudios');
+
+        $especialidad = Especialidad::create([
+            'nombre' => 'Cardiología',
+            'slug' => 'cardiologia',
+        ]);
+        $tipo = TipoEstudio::create([
+            'nombre' => 'Angiografía Coronaria',
+            'especialidad_id' => $especialidad->id,
+        ]);
+        $medico = User::factory()->create([
+            'role' => 'medico',
+            'especialidad_id' => $especialidad->id,
+        ]);
+        $tecnico = User::factory()->create(['role' => 'tecnico']);
+
+        $estudio = Estudio::create([
+            'paciente_nombre' => 'Juan Pérez',
+            'paciente_dni' => '20123456',
+            'paciente_edad' => 52,
+            'fecha_estudio' => now(),
+            'tecnico_id' => $tecnico->id,
+            'tipo_estudio_id' => $tipo->id,
+            'estado' => EstadoEstudio::Nuevo,
+        ]);
+        $path = "estudios/{$estudio->id}/placa.svg";
+        Storage::disk('estudios')->put($path, '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>');
+        $archivo = $estudio->archivos()->create([
+            'disco' => 'estudios',
+            'path' => $path,
+            'nombre_original' => 'placa.svg',
+            'mime_type' => 'image/svg+xml',
+            'tamano_bytes' => Storage::disk('estudios')->size($path),
+        ]);
+
+        $this->actingAs($medico)
+            ->get(route('medico.estudios.archivos.ver', [$estudio->id, $archivo->id]))
+            ->assertOk()
+            ->assertHeader('content-type', 'image/svg+xml')
+            ->assertHeader('content-disposition', 'inline; filename="placa.svg"')
+            ->assertHeader('content-security-policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+    }
+
     public function test_medico_puede_adjuntar_estudio_externo_pdf_al_historial_del_paciente(): void
     {
         Storage::fake('estudios');

@@ -227,50 +227,109 @@ flowchart TD
 ## 🚀 Instalación y puesta en marcha
 
 ### Requisitos previos
-- **PHP 8.3** o superior con extensiones activas (`pdo_mysql`, `mbstring`, `fileinfo`, `curl`)
+- **PHP 8.3 o superior** con las extensiones requeridas por Laravel, incluida `pdo_mysql`
 - **Composer**
-- **Node.js** (v18+) y **npm**
-- **MySQL 8.0**
-- *(Opcional para dictado por voz):* **Python 3.10+** con las librerías `openai-whisper` y `flask`.
+- **Node.js 18 o superior** y **npm**
+- **MySQL 8.0 o superior**
+- **Docker Desktop** (opcional, para iniciar el PACS dcm4chee)
+- **Python 3.10 o superior** (opcional, para el microservicio de dictado)
 
-### Pasos de instalación
+### 1. Clonar e instalar dependencias
 
-```bash
-# 1. Clonar el repositorio
+```powershell
 git clone https://github.com/Scomes02/ReportFlow.git
 cd ReportFlow
-
-# 2. Instalar dependencias de PHP y JavaScript
 composer install
 npm install
+```
 
-# 3. Configurar variables de entorno
-cp .env.example .env
+### 2. Crear y configurar el entorno
+
+En PowerShell, copia la configuración de ejemplo y genera la clave de Laravel:
+
+```powershell
+Copy-Item .env.example .env
 php artisan key:generate
 ```
 
-Configurá tu base de datos en el archivo `.env`:
+Edita `.env` y configura la conexión a MySQL. Primero crea la base de datos:
+
+```sql
+CREATE DATABASE reportflow CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Luego confirma que `.env` tenga los valores correctos para tu instalación:
+
 ```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=reportflow
 DB_USERNAME=root
-DB_PASSWORD=
+DB_PASSWORD=tu_clave_mysql
+APP_URL=http://127.0.0.1:8000
 ```
 
+No subas el archivo `.env` ni contraseñas al repositorio.
+
+### 3. Migrar, cargar datos demo y compilar
+
 ```bash
-# 4. Ejecutar las migraciones y cargar datos de demostración
 php artisan migrate --seed
+npm run build
+```
 
-# 5. Compilar assets frontend (dejar en una terminal)
-npm run dev
+### 4. Iniciar ReportFlow
 
-# 6. Iniciar el servidor local de Laravel (en otra terminal)
+```powershell
 php artisan serve
 ```
 
-La aplicación estará disponible en `http://127.0.0.1:8000`.
+Abre `http://127.0.0.1:8000`. Para trabajar sobre los assets mientras desarrollas, usa `npm run dev` en otra terminal en lugar de `npm run build`.
+
+### 5. PACS dcm4chee (opcional)
+
+Desde la raíz del repositorio, inicia los servicios PACS con Docker Desktop:
+
+```powershell
+docker compose -f docker\docker-compose.yml up -d
+docker compose -f docker\docker-compose.yml ps
+```
+
+La primera ejecución descarga las imágenes y puede tardar varios minutos. El panel PACS queda en `http://localhost:8080/dcm4chee-arc/ui2/`. Si no inicias estos contenedores, ReportFlow permite trabajar en modo archivos y mostrará el PACS como offline.
+
+La integración se configura con `DCM4CHEE_ENABLED`, `DCM4CHEE_URL`, `DCM4CHEE_AET`, `DCM4CHEE_DICOMWEB_URL` y `DCM4CHEE_VIEWER_URL`; los valores predeterminados apuntan al PACS local de Docker.
+
+### Correo electrónico
+
+Por defecto, `.env.example` configura `MAIL_MAILER=log`: los mensajes se escriben en los logs y **no se envían**. Para enviar correos reales, configura en `.env` el SMTP de un proveedor autorizado:
+
+```env
+MAIL_MAILER=smtp
+MAIL_SCHEME=null
+MAIL_HOST=smtp.tu-proveedor.com
+MAIL_PORT=587
+MAIL_USERNAME=usuario-smtp
+MAIL_PASSWORD=clave-smtp
+MAIL_FROM_ADDRESS=notificaciones@tu-dominio.com
+MAIL_FROM_NAME="Hospital Universitario"
+```
+
+Usa las credenciales y el puerto indicados por el proveedor; para SMTP con TLS implícito en el puerto `465`, normalmente se utiliza `MAIL_SCHEME=smtps`. En producción, `APP_URL` debe ser la URL HTTPS pública de ReportFlow para que los enlaces firmados del portal del paciente sean accesibles. Después de cambiar `.env`, ejecuta `php artisan config:clear`.
+
+El aviso al paciente se envía desde Call Center, usando **Enviar informe al paciente**, cuando el informe ya está firmado y el paciente tiene un correo válido. Verifica primero el envío con una cuenta de prueba y usa únicamente un proveedor aprobado para información clínica.
+
+### Inicio de sesión demo y pruebas
+
+En entorno local, `APP_2FA_DEMO=true` habilita el código de autocompletado de 2FA en pantalla. El código también se envía por correo según el transporte configurado. No habilites este modo en producción.
+
+Los usuarios demo se crean con contraseña `password` al ejecutar `php artisan migrate --seed`; utilízalos solo en desarrollo o evaluación.
+
+Para correr las pruebas:
+
+```powershell
+php artisan test
+```
 
 ---
 

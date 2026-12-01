@@ -169,7 +169,7 @@ return [
     |
     */
 
-    'secure' => (bool) env('SESSION_SECURE_COOKIE', app()->isProduction()),
+    'secure' => (bool) env('SESSION_SECURE_COOKIE', env('APP_ENV') === 'production'),
 
     /*
     |--------------------------------------------------------------------------

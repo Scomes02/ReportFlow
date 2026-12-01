@@ -3,7 +3,7 @@ version: '3.8'
 services:
   # Base de datos PostgreSQL para los metadatos DICOM de dcm4chee
   pacs-db:
-    image: dcm4che/postgres-dcm4chee:16.0-31
+    image: dcm4che/postgres-dcm4chee:14.8-31
     container_name: pacs-db
     environment:
       POSTGRES_DB: pacsdb
@@ -17,7 +17,7 @@ services:
 
   # Directorio LDAP para configuración de AETs y nodos DICOM
   pacs-ldap:
-    image: dcm4che/slapd-dcm4chee:2.6.6-31.0
+    image: dcm4che/slapd-dcm4chee:2.6.5-31.0
     container_name: pacs-ldap
     environment:
       LDAP_ROOTPASS: secret
@@ -40,6 +40,12 @@ services:
     environment:
       WILDFLY_CHOWN: /opt/wildfly/standalone /storage
       WILDFLY_WAIT_FOR: pacs-ldap:389 pacs-db:5432
+      POSTGRES_HOST: pacs-db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: pacsdb
+      POSTGRES_USER: pacs
+      POSTGRES_PASSWORD: pacs
+      LDAP_URL: ldap://pacs-ldap:389
       JAVA_OPTS: "-Xms1024m -Xmx2048m -XX:MetaspaceSize=128M -XX:MaxMetaspaceSize=512m"
       HTTP_PORT: 8080
       STORAGE_DIR: /storage/fs1
