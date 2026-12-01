@@ -109,7 +109,7 @@ class UsuariosDemoSeeder extends Seeder
 
         $user->forceFill([
             'password' => config('app.demo_user_password'),
-            'two_factor_enabled' => false,
+            'two_factor_enabled' => (bool) config('app.two_factor_demo', false),
         ])->save();
     }
 }

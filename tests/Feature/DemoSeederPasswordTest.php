@@ -7,6 +7,7 @@ use Database\Seeders\TecnicoDePruebaSeeder;
 use Database\Seeders\UsuariosDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class DemoSeederPasswordTest extends TestCase
@@ -34,6 +35,7 @@ class DemoSeederPasswordTest extends TestCase
         config([
             'app.demo_user_password' => 'password',
             'app.public_demo_access' => true,
+            'app.two_factor_demo' => false,
         ]);
 
         $user = User::factory()->create([
@@ -60,6 +62,7 @@ class DemoSeederPasswordTest extends TestCase
         config([
             'app.demo_user_password' => 'password',
             'app.public_demo_access' => true,
+            'app.two_factor_demo' => false,
         ]);
         $this->seed([
             TecnicoDePruebaSeeder::class,
@@ -72,6 +75,39 @@ class DemoSeederPasswordTest extends TestCase
         ]);
 
         $response->assertRedirect('/medico/estudios');
+        $this->assertAuthenticatedAs(User::where('email', 'medico@reportflow.local')->firstOrFail());
+    }
+
+    public function test_public_demo_can_complete_the_visible_two_factor_challenge_in_production(): void
+    {
+        config([
+            'app.demo_user_password' => 'password',
+            'app.public_demo_access' => true,
+            'app.two_factor_demo' => true,
+        ]);
+        Mail::fake();
+        $this->seed([
+            TecnicoDePruebaSeeder::class,
+            UsuariosDemoSeeder::class,
+        ]);
+        $this->app->detectEnvironment(fn () => 'production');
+        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class);
+
+        $this->post('/login', [
+            'email' => 'medico@reportflow.local',
+            'password' => 'password',
+        ])->assertRedirect(route('2fa.challenge'));
+
+        $codigo = session('auth.2fa.demo_code');
+        $this->assertNotNull($codigo);
+
+        $this->get(route('2fa.challenge'))
+            ->assertOk()
+            ->assertSee('Modo Demostración / Evaluación')
+            ->assertSee($codigo);
+
+        $this->post(route('2fa.verify'), ['codigo' => $codigo])
+            ->assertRedirect('/medico/estudios');
         $this->assertAuthenticatedAs(User::where('email', 'medico@reportflow.local')->firstOrFail());
     }
 }

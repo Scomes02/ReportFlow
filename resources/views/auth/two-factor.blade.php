@@ -72,8 +72,8 @@
                     </div>
                 </form>
 
-                <!-- Tarjeta de ayuda para Demostración (solo en desarrollo y pruebas) -->
-                @if(!app()->isProduction() && !empty($codigoDemo))
+                <!-- El código visible se habilita en local o en la demo pública explícita. -->
+                @if((!app()->isProduction() || config('app.public_demo_access')) && !empty($codigoDemo))
                     <div class="mt-6 pt-5 border-t border-gray-200">
                         <div onclick="document.getElementById('input-codigo').value='{{ $codigoDemo }}'; document.getElementById('form-2fa').submit();"
                              title="Hacé clic aquí para autocompletar e ingresar de inmediato"

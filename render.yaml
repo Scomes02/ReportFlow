@@ -20,7 +20,7 @@ services:
       - key: APP_URL
         sync: false
       - key: APP_2FA_DEMO
-        value: "false"
+        value: "true"
       - key: APP_PUBLIC_DEMO_ACCESS
         value: "true"
       - key: DEV_LOGINS

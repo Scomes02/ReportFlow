@@ -109,8 +109,7 @@ class AuthController extends Controller
             return redirect()->route('login');
         }
 
-        // El OTP en claro sólo existe en sesión, y sólo cuando el flag demo
-        // está activo y el entorno es local/testing. Nunca en producción.
+        // El OTP en claro sólo existe en sesión cuando el modo demo está habilitado.
         $codigoDemo = $this->demoHabilitado()
             ? $request->session()->get('auth.2fa.demo_code')
             : null;
@@ -263,12 +262,15 @@ class AuthController extends Controller
     }
 
     /**
-     * El modo demo requiere flag explícito y entorno no productivo.
+     * El modo demo requiere un flag explícito; en producción está limitado al acceso demo público.
      */
     private function demoHabilitado(): bool
     {
         return (bool) config('app.two_factor_demo', false)
-            && app()->environment(['local', 'testing']);
+            && (
+                app()->environment(['local', 'testing'])
+                || config('app.public_demo_access', false)
+            );
     }
 
     /**
