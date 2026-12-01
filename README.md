@@ -334,7 +334,7 @@ Pasos:
 2. En Render, elige **New > Blueprint**, conecta `Scomes02/ReportFlow` y selecciona `render.yaml`. Confirma la creación del servicio y la base de datos gratuitos en la misma región.
 3. Antes del primer despliegue, completa `APP_KEY` con el resultado de `php artisan key:generate --show` ejecutado desde tu copia local del proyecto. No compartas ni subas esa clave a GitHub.
 4. Completa `APP_URL` con la URL HTTPS que Render asigne al servicio, por ejemplo `https://reportflow-demo.onrender.com` (no uses `http://`). Si el dominio todavía no aparece, actualízalo en **Environment** después de crear el servicio y vuelve a desplegar. La aplicación también reconoce el protocolo HTTPS reenviado por el proxy de Render para generar enlaces y recursos seguros.
-5. Render construye la imagen Docker y ejecuta las migraciones al iniciar. La carga de los datos ficticios está desactivada inicialmente. Para habilitarla, configura temporalmente `RENDER_DEMO_SEED=true` en **Environment** y espera a que termine el despliegue; luego vuelve a dejarla en `false`. Las cuentas usan la contraseña aleatoria de `DEMO_USER_PASSWORD` que genera Render. Para probar el inicio de sesión, usa `medico@reportflow.local`; como `MAIL_MAILER=log`, el código de 2FA aparece en los logs de la aplicación y no se envía por correo.
+5. Render construye la imagen Docker y ejecuta las migraciones al iniciar. La carga de datos ficticios está desactivada inicialmente, así que todavía no existen cuentas demo. Para crearlas, configura temporalmente `RENDER_DEMO_SEED=true` en **Environment** y espera a que termine el despliegue; luego vuelve a dejarlo en `false`. Inicia sesión con `medico@reportflow.local` y el valor actual de `DEMO_USER_PASSWORD` en el Environment de Render (no es `password`). Como `MAIL_MAILER=log`, el código 2FA aparece en los logs de la aplicación y no se envía por correo.
 
 El PACS queda desactivado inicialmente (`DCM4CHEE_ENABLED=false`). Para conectarlo después, Render debe poder alcanzar una instancia externa; `localhost` solo apuntaría al propio contenedor. Configura las URL de PACS indicadas en `config/pacs.php` y habilítalo únicamente cuando hayas validado la conectividad y protegido el acceso. No publiques un PACS clínico directamente en Internet.
 
@@ -344,7 +344,7 @@ Render Free bloquea el envío saliente por los puertos SMTP habituales. Para rec
 
 En entorno local, `APP_2FA_DEMO=true` habilita el código de autocompletado de 2FA en pantalla. El código también se envía por correo según el transporte configurado. No habilites este modo en producción.
 
-En local, los usuarios demo se crean con la contraseña `password` al ejecutar `php artisan migrate --seed`; utilízalos solo en desarrollo o evaluación. En Render, el seeder usa la contraseña aleatoria guardada en `DEMO_USER_PASSWORD`.
+En local, los usuarios demo se crean con la contraseña `password` al ejecutar `php artisan migrate --seed`; utilízalos solo en desarrollo o evaluación. En Render, el seeder usa la contraseña aleatoria de `DEMO_USER_PASSWORD`, y el formulario no muestra las credenciales locales.
 
 Para correr las pruebas:
 
