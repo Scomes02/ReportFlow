@@ -344,7 +344,7 @@ Render Free bloquea el envío saliente por los puertos SMTP habituales. Para rec
 
 En entorno local, `APP_2FA_DEMO=true` habilita el código de autocompletado de 2FA en pantalla. El código también se envía por correo según el transporte configurado. No habilites este modo en producción.
 
-En local, los usuarios demo se crean con la contraseña `password` al ejecutar `php artisan migrate --seed`; utilízalos solo en desarrollo o evaluación. En Render, el seeder usa la contraseña aleatoria de `DEMO_USER_PASSWORD`, y el formulario no muestra las credenciales locales.
+En local, los usuarios demo se crean con la contraseña `password` al ejecutar `php artisan migrate --seed`; utilízalos solo en desarrollo o evaluación. En Render, el seeder usa la contraseña aleatoria de `DEMO_USER_PASSWORD`; el formulario muestra los usuarios demo pero no publica una contraseña común.
 
 Para correr las pruebas:
 

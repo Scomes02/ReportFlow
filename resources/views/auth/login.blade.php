@@ -108,6 +108,21 @@
                         </div>
                     </div>
                 </div>
+                @else
+                    <div class="mt-6 pt-5 border-t border-gray-200">
+                        <p class="text-xs text-gray-500 text-center mb-3">
+                            <i class="fas fa-key text-amber-500 mr-1"></i> Usuarios de prueba
+                        </p>
+                        <div class="space-y-2 text-xs">
+                            <p><strong class="text-brandPrimario">Técnico:</strong> <span class="font-mono">tecnico.prueba@reportflow.local</span></p>
+                            <p><strong class="text-brandPrimario">Médico:</strong> <span class="font-mono">medico@reportflow.local</span></p>
+                            <p><strong class="text-brandPrimario">Productividad:</strong> <span class="font-mono">productividad@reportflow.local</span></p>
+                            <p><strong class="text-brandPrimario">Call Center:</strong> <span class="font-mono">callcenter@reportflow.local</span></p>
+                        </div>
+                        <p class="text-xs text-gray-500 text-center mt-3">
+                            En Render, las cuentas deben estar sembradas y usan la clave configurada en <code>DEMO_USER_PASSWORD</code>.
+                        </p>
+                    </div>
                 @endif
             </div>
         </div>
