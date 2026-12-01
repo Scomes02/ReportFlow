@@ -17,6 +17,8 @@
 [![2FA](https://img.shields.io/badge/Seguridad-Doble%20Factor%20(2FA)-003764?style=flat-square)](https://github.com/Scomes02/ReportFlow)
 [![License](https://img.shields.io/badge/Uso-Académico%2FInstitucional-lightgrey?style=flat-square)]()
 
+**Demo ReportFlow: https://reportflow-demo.onrender.com**
+
 </div>
 
 ---
@@ -300,7 +302,7 @@ La primera ejecución descarga las imágenes y puede tardar varios minutos. El p
 
 La integración se configura con `DCM4CHEE_ENABLED`, `DCM4CHEE_URL`, `DCM4CHEE_AET`, `DCM4CHEE_DICOMWEB_URL` y `DCM4CHEE_VIEWER_URL`; los valores predeterminados apuntan al PACS local de Docker.
 
-### Correo electrónico
+### 6. Correo electrónico (opcional)
 
 Por defecto, `.env.example` configura `MAIL_MAILER=log`: los mensajes se escriben en los logs y **no se envían**. Para enviar correos reales, configura en `.env` el SMTP de un proveedor autorizado:
 
@@ -315,11 +317,9 @@ MAIL_FROM_ADDRESS=notificaciones@tu-dominio.com
 MAIL_FROM_NAME="Hospital Universitario"
 ```
 
-Usa las credenciales y el puerto indicados por el proveedor; para SMTP con TLS implícito en el puerto `465`, normalmente se utiliza `MAIL_SCHEME=smtps`. En producción, `APP_URL` debe ser la URL HTTPS pública de ReportFlow para que los enlaces firmados del portal del paciente sean accesibles. Después de cambiar `.env`, ejecuta `php artisan config:clear`.
-
 El aviso al paciente se envía desde Call Center, usando **Enviar informe al paciente**, cuando el informe ya está firmado y el paciente tiene un correo válido. Verifica primero el envío con una cuenta de prueba y usa únicamente un proveedor aprobado para información clínica.
 
-### Despliegue de demostración en Render (plan gratis)
+### Despliegue de demostración en Render
 
 El repositorio incluye `render.yaml` y un `Dockerfile` para crear en Render un servicio web y una base PostgreSQL. Esta configuración es para **evaluación con datos ficticios**, no para uso clínico:
 
@@ -327,18 +327,6 @@ El repositorio incluye `render.yaml` y un `Dockerfile` para crear en Render un s
 - La base PostgreSQL Free caduca a los 30 días y el servicio web se suspende cuando queda inactivo.
 - El PACS dcm4chee de Docker y el servicio local de Whisper no se despliegan junto con ReportFlow.
 - No cargues datos reales de pacientes en esta demo.
-
-Pasos:
-
-1. Sube estos cambios a la rama `main` de GitHub.
-2. En Render, elige **New > Blueprint**, conecta `Scomes02/ReportFlow` y selecciona `render.yaml`. Confirma la creación del servicio y la base de datos gratuitos en la misma región.
-3. Antes del primer despliegue, completa `APP_KEY` con el resultado de `php artisan key:generate --show` ejecutado desde tu copia local del proyecto. No compartas ni subas esa clave a GitHub.
-4. Completa `APP_URL` con la URL HTTPS que Render asigne al servicio, por ejemplo `https://reportflow-demo.onrender.com` (no uses `http://`). Si el dominio todavía no aparece, actualízalo en **Environment** después de crear el servicio y vuelve a desplegar. La aplicación también reconoce el protocolo HTTPS reenviado por el proxy de Render para generar enlaces y recursos seguros.
-5. Render construye la imagen Docker, ejecuta las migraciones y carga los datos ficticios al iniciar. La demo pública usa las cuentas de prueba con la contraseña compartida `password` y muestra el código 2FA de cada sesión para autocompletarlo. Ese código visible es solo una simulación, no una protección real. **Cualquiera puede acceder y modificar los datos ficticios**; nunca cargues datos reales de pacientes. Usa `medico@reportflow.local`, `tecnico.prueba@reportflow.local`, `productividad@reportflow.local` o `callcenter@reportflow.local`.
-
-El PACS queda desactivado inicialmente (`DCM4CHEE_ENABLED=false`). Para conectarlo después, Render debe poder alcanzar una instancia externa; `localhost` solo apuntaría al propio contenedor. Configura las URL de PACS indicadas en `config/pacs.php` y habilítalo únicamente cuando hayas validado la conectividad y protegido el acceso. No publiques un PACS clínico directamente en Internet.
-
-Render Free bloquea el envío saliente por los puertos SMTP habituales. Para recibir correos en una demo, configura un proveedor compatible con API HTTPS (por ejemplo, Resend): `MAIL_MAILER=resend`, `RESEND_API_KEY` y un `MAIL_FROM_ADDRESS` verificado. Las direcciones ficticias terminadas en `.local` no reciben correo; para probar la entrega usa una cuenta de correo real controlada por ti. Nunca pongas claves en GitHub.
 
 ### Inicio de sesión demo y pruebas
 
