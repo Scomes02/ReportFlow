@@ -17,6 +17,8 @@
     <!-- Barra de Filtros por Especialidad y Fecha de Realización -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
         <form method="GET" action="{{ route('rrhh.archivo') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end">
+            {{-- Resetea la paginación al aplicar nuevos filtros --}}
+            <input type="hidden" name="page" value="1">
             <!-- Selector de Especialidad -->
             <div>
                 <label for="especialidad_id" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Especialidad</label>

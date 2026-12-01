@@ -1,5 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap');
 
+/*
+ * Iconos Font Awesome (clases fas fa-*): dependencia pendiente de instalar
+ * localmente con `npm install @fortawesome/fontawesome-free --save-dev`.
+ * Una vez instalado, descomentar la siguiente línea (ruta local, sin CDN,
+ * para evitar filtrar datos clínicos a terceros):
+ * @import "../node_modules/@fortawesome/fontawesome-free/css/all.min.css";
+ */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+[x-cloak]{display:none!important}

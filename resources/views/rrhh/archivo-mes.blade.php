@@ -23,6 +23,8 @@
     <!-- Filtro de Especialidad dentro del Mes -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
         <form method="GET" action="{{ route('rrhh.archivo.mes', $mes) }}" class="flex flex-col sm:flex-row items-end gap-x-5 gap-y-3">
+            {{-- Resetea la paginación al aplicar nuevos filtros --}}
+            <input type="hidden" name="page" value="1">
             <div class="flex-1 w-full sm:max-w-md">
                 <label for="especialidad_id" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Filtrar por Especialidad</label>
                 <select name="especialidad_id" id="especialidad_id"

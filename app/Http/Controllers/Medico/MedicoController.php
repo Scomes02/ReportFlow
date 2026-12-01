@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Medico;
 
+use App\Enums\EstadoEstudio;
 use App\Http\Controllers\Controller;
 use App\Models\Estudio;
 use App\Services\Dcm4cheeService;
@@ -10,8 +11,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\Process\Process;
 
 class MedicoController extends Controller
 {
@@ -91,7 +94,7 @@ class MedicoController extends Controller
         $medico = auth()->user()->load('especialidad');
         $estudio = Estudio::with(['tipoEstudio.especialidad', 'tecnico', 'archivos'])->findOrFail($id);
 
-        if ($estudio->estado === \App\Enums\EstadoEstudio::Informado) {
+        if ($estudio->estado === EstadoEstudio::Informado) {
             return redirect()
                 ->route('medico.mis-informes')
                 ->with('status', 'Este estudio ya ha sido informado y firmado.');
@@ -165,6 +168,13 @@ class MedicoController extends Controller
                 ->with('error', 'No tiene permisos para informar un estudio de otra especialidad.');
         }
 
+        // No se puede firmar dos veces ni informar un estudio devuelto al técnico.
+        if ($estudio->estado !== EstadoEstudio::Nuevo) {
+            return redirect()
+                ->route('medico.estudios.index')
+                ->with('error', 'Este estudio ya no está pendiente de informe.');
+        }
+
         $estudio->informe = $request->informe;
 
         // Mapeo semáforo de evolución del paciente
@@ -190,7 +200,7 @@ class MedicoController extends Controller
             $estudio->informe_paciente = $request->input('informe_paciente');
         }
 
-        $estudio->estado = 'informado';
+        $estudio->estado = EstadoEstudio::Informado;
         $estudio->medico_id = $medico->id;
         $estudio->firmado_at = now();
         $estudio->motivo_rechazo = null; // si venía de un rechazo previo, se limpia
@@ -224,7 +234,13 @@ class MedicoController extends Controller
                 ->with('error', 'No tiene permisos para rechazar un estudio de otra especialidad.');
         }
 
-        $estudio->estado = 'rechazado';
+        if ($estudio->estado !== EstadoEstudio::Nuevo) {
+            return redirect()
+                ->route('medico.estudios.index')
+                ->with('error', 'Este estudio ya no está pendiente de informe.');
+        }
+
+        $estudio->estado = EstadoEstudio::Rechazado;
         $estudio->motivo_rechazo = $request->motivo_rechazo;
         $estudio->medico_id = $medico->id; // queda registrado quién lo rechazó
         $estudio->informe = null;
@@ -249,7 +265,9 @@ class MedicoController extends Controller
         ]);
 
         // Buscamos el estudio asegurándonos de que pertenezca a este médico
-        $estudio = Estudio::where('medico_id', auth()->id())->findOrFail($id);
+        $estudio = Estudio::where('medico_id', auth()->id())
+            ->where('estado', EstadoEstudio::Informado)
+            ->findOrFail($id);
 
         if (! $this->dentroDeVentanaDeEdicion($estudio)) {
             return redirect()
@@ -274,7 +292,17 @@ class MedicoController extends Controller
             'contenido' => ['required', 'string', 'min:3'],
         ]);
 
-        $estudio = Estudio::where('medico_id', auth()->id())->findOrFail($id);
+        $estudio = Estudio::where('medico_id', auth()->id())
+            ->where('estado', EstadoEstudio::Informado)
+            ->findOrFail($id);
+
+        // Las adendas son el mecanismo de corrección una vez cerrada la
+        // ventana de edición directa (24hs desde la firma).
+        if ($this->dentroDeVentanaDeEdicion($estudio)) {
+            return redirect()
+                ->route('medico.mis-informes')
+                ->with('error', 'Dentro de las primeras 24hs podés editar el informe directamente; las adendas se usan después.');
+        }
 
         DB::table('adendas')->insert([
             'estudio_id' => $estudio->id,
@@ -320,12 +348,28 @@ class MedicoController extends Controller
             abort(404, 'El archivo físico no se encuentra disponible en el almacenamiento.');
         }
 
+        // El MIME declarado por el cliente no es confiable: solo se sirven
+        // inline los tipos seguros; cualquier otro se fuerza a descarga.
+        $nombre = str_replace(['"', "\r", "\n", '\\', '/'], '_', basename($archivo->nombre_original ?: 'archivo'));
+        $mime = strtolower($archivo->mime_type ?? '');
+        $tiposInline = [
+            'application/pdf',
+            'application/dicom',
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'image/gif',
+            'image/bmp',
+        ];
+        $esInline = in_array($mime, $tiposInline, true);
+
         return Storage::disk($archivo->disco)->response(
             $archivo->path,
-            $archivo->nombre_original,
+            $nombre,
             [
-                'Content-Disposition' => 'inline; filename="' . $archivo->nombre_original . '"',
-                'Content-Type' => $archivo->mime_type ?? 'application/octet-stream',
+                'Content-Disposition' => ($esInline ? 'inline' : 'attachment') . '; filename="' . $nombre . '"',
+                'Content-Type' => $esInline ? $mime : 'application/octet-stream',
+                'X-Content-Type-Options' => 'nosniff',
             ]
         );
     }
@@ -335,7 +379,14 @@ class MedicoController extends Controller
      */
     public function dicomViewer(int $id): RedirectResponse
     {
-        $estudio = Estudio::findOrFail($id);
+        $medico = auth()->user();
+        $estudio = Estudio::with('tipoEstudio')->findOrFail($id);
+
+        if ($medico->especialidad_id && $estudio->tipoEstudio?->especialidad_id !== $medico->especialidad_id) {
+            return redirect()
+                ->route('medico.estudios.index')
+                ->with('error', 'No tiene permisos para acceder a un estudio de otra especialidad.');
+        }
 
         if (! $estudio->tieneDicom()) {
             return redirect()->back()->with('error', 'El estudio no posee identificador DICOM (StudyInstanceUID).');
@@ -382,8 +433,8 @@ class MedicoController extends Controller
     public function transcribirDictado(Request $request): JsonResponse
     {
         $request->validate([
-            'audio' => 'required|file',
-            'prompt' => 'nullable|string|max:500',
+            'audio' => ['required', 'file', 'mimes:webm,mp3,wav,m4a,ogg', 'max:15360'],
+            'prompt' => ['nullable', 'string', 'max:500'],
         ]);
 
         $audioFile = $request->file('audio');
@@ -404,17 +455,21 @@ class MedicoController extends Controller
                 return response()->json($response->json());
             }
 
+            // El cuerpo del microservicio puede contener rutas internas: se
+            // registra en el log y nunca se devuelve al navegador.
+            Log::warning('Whisper respondió con error al transcribir dictado.', ['status' => $response->status()]);
+
             return response()->json([
                 'exito' => false,
-                'error' => 'Error en el microservicio local de transcripción Whisper.',
-                'detalle' => $response->body()
+                'error' => 'No se pudo transcribir el audio. Intente nuevamente.',
             ], 500);
 
         } catch (\Exception $e) {
+            Log::error('No se pudo contactar al microservicio de dictado.', ['message' => $e->getMessage()]);
+
             return response()->json([
                 'exito' => false,
-                'error' => 'El servicio local de Whisper no responde en ' . $whisperUrl . '. Verifique que el servicio esté activo.',
-                'detalle' => $e->getMessage()
+                'error' => 'El servicio de dictado no está disponible en este momento.',
             ], 503);
         }
     }
@@ -472,23 +527,23 @@ class MedicoController extends Controller
             ], 404);
         }
 
-        // 3. Lanzar en segundo plano sin bloquear la respuesta HTTP
-        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
-            $cmd = sprintf(
-                'start "" /B cmd /c "cd /d "%s" && py %s > "%s" 2>&1"',
-                $dirWhisper,
-                $scriptName,
-                $logFile
-            );
-            pclose(popen($cmd, 'r'));
+        // 3. Lanzar en segundo plano con Symfony Process (sin popen ni shell
+        //    armada a mano). Los argumentos van escapados y la salida al log.
+        $python = PHP_OS_FAMILY === 'Windows' ? 'py' : 'python3';
+        $comando = sprintf(
+            '%s %s > %s 2>&1',
+            escapeshellarg($python),
+            escapeshellarg($scriptName),
+            escapeshellarg($logFile)
+        );
+
+        if (PHP_OS_FAMILY === 'Windows') {
+            // create_new_console evita que el proceso muera al terminar el request.
+            $proceso = Process::fromShellCommandline($comando, $dirWhisper);
+            $proceso->setOptions(['create_new_console' => true]);
+            $proceso->start();
         } else {
-            $cmd = sprintf(
-                'cd "%s" && python3 %s > "%s" 2>&1 &',
-                $dirWhisper,
-                $scriptName,
-                $logFile
-            );
-            pclose(popen($cmd, 'r'));
+            Process::fromShellCommandline("nohup {$comando} &", $dirWhisper)->run();
         }
 
         return response()->json([
@@ -503,7 +558,12 @@ class MedicoController extends Controller
      */
     public function adjuntarEstudioExterno(Request $request, int $id): RedirectResponse
     {
+        $medico = auth()->user();
         $estudioActual = Estudio::with('tipoEstudio')->findOrFail($id);
+
+        if ($medico->especialidad_id && $estudioActual->tipoEstudio?->especialidad_id !== $medico->especialidad_id) {
+            abort(403, 'No tiene permisos para modificar el historial de un estudio de otra especialidad.');
+        }
 
         $request->validate([
             'archivo' => ['required', 'file', 'mimes:pdf,dcm,jpg,jpeg,png,webp', 'max:51200'],
@@ -520,6 +580,13 @@ class MedicoController extends Controller
         ]);
 
         $tipo = \App\Models\TipoEstudio::with('especialidad')->findOrFail($request->tipo_estudio_id);
+
+        if ($medico->especialidad_id && $tipo->especialidad_id !== $medico->especialidad_id) {
+            return redirect()
+                ->route('medico.estudios.informar', $id)
+                ->with('error', 'El tipo de estudio externo debe corresponder a su especialidad.');
+        }
+
         $file = $request->file('archivo');
         $ext = strtolower($file->getClientOriginalExtension());
         $modalidad = match ($ext) {
@@ -539,7 +606,7 @@ class MedicoController extends Controller
             'modalidad' => $modalidad,
             'es_externo' => true,
             'institucion_origen' => $request->institucion_origen ?: 'Aportado por el paciente',
-            'estado' => \App\Enums\EstadoEstudio::Informado,
+            'estado' => EstadoEstudio::Informado,
             'fecha_estudio' => $request->fecha_estudio,
             'informe' => $request->informe ?: 'Estudio previo externo aportado por el paciente para comparativa.',
             'semaforo_salud' => $this->normalizarSemaforo($request->input('semaforo_salud')),

@@ -7,4 +7,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/informes', [CallCenterController::class, 'index'])->name('informes');
 
 // Simula el envío del informe/aviso al paciente (no manda nada real)
-Route::post('/informes/{id}/enviar', [CallCenterController::class, 'enviarAviso'])->name('informes.enviar');
+Route::post('/informes/{id}/enviar', [CallCenterController::class, 'enviarAviso'])
+    ->middleware('throttle:10,1')
+    ->name('informes.enviar');

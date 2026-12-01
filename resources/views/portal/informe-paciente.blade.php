@@ -36,7 +36,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                     <span>Imprimir / Descargar PDF</span>
                 </button>
-                <a href="{{ url()->previous() }}" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-3 py-2">
+                <a href="{{ route('login') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-3 py-2">
                     Volver
                 </a>
             </div>
@@ -117,6 +117,84 @@
                     </div>
                 </div>
 
+                {{-- SECCIÓN 2: SEMÁFORO DE SALUD EXPLICADO AL PACIENTE --}}
+                @if($semaforo)
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2.5 border-b-2 border-slate-200 pb-3">
+                            <span class="text-xl">🚦</span>
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900 uppercase tracking-wide">Tu estado general de salud</h2>
+                                <p class="text-[11px] text-slate-500">Un resumen claro para acompañar el informe del especialista</p>
+                            </div>
+                        </div>
+                        <div class="rounded-2xl border p-5 sm:p-6 {{ $semaforo->badgeClasses() }}">
+                            <p class="text-sm font-extrabold">
+                                {{ $semaforo->icono() }} {{ $semaforo->label() }}
+                            </p>
+                            <p class="text-sm leading-relaxed mt-2">
+                                {{ $semaforo->explicacionPaciente() }}
+                            </p>
+                        </div>
+                    </div>
+                @endif
+
+                {{-- SECCIÓN 3: EXPLICACIÓN EN LENGUAJE CLARO Y EVOLUCIÓN --}}
+                @if(filled($estudio->informe_paciente) || filled($estudio->resumen_evolucion))
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2.5 border-b-2 border-slate-200 pb-3">
+                            <span class="text-xl">💬</span>
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900 uppercase tracking-wide">Lo que necesitás saber</h2>
+                                <p class="text-[11px] text-slate-500">Información escrita en lenguaje cotidiano</p>
+                            </div>
+                        </div>
+
+                        @if(filled($estudio->informe_paciente))
+                            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-5 sm:p-6">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-900 mb-2">Explicación en lenguaje claro</h3>
+                                <p class="text-sm leading-relaxed text-slate-800 whitespace-pre-line">{{ $estudio->informe_paciente }}</p>
+                            </div>
+                        @endif
+
+                        @if(filled($estudio->resumen_evolucion))
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">Resumen de tu evolución</h3>
+                                <p class="text-sm leading-relaxed text-slate-800 whitespace-pre-line">{{ $estudio->resumen_evolucion }}</p>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
+                {{-- SECCIÓN 4: LÍNEA DE TIEMPO RESUMIDA DEL PACIENTE --}}
+                @if($lineaTiempo->isNotEmpty())
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2.5 border-b-2 border-slate-200 pb-3">
+                            <span class="text-xl">🗓️</span>
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900 uppercase tracking-wide">Tus estudios anteriores</h2>
+                                <p class="text-[11px] text-slate-500">Historial resumido de los estudios registrados con tu DNI</p>
+                            </div>
+                        </div>
+                        <ol class="border-l-2 border-slate-200 ml-3 space-y-5">
+                            @foreach($lineaTiempo as $hito)
+                                <li class="ml-5 relative">
+                                    <span class="absolute -left-[26px] top-1 h-3 w-3 rounded-full {{ $hito['es_actual'] ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <time class="font-mono text-xs font-semibold text-slate-500">{{ $hito['fecha'] }}</time>
+                                        @if($hito['es_actual'])
+                                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold uppercase">Estudio actual</span>
+                                        @endif
+                                    </div>
+                                    <p class="text-sm font-bold text-slate-900">{{ $hito['tipo_estudio'] }}</p>
+                                    <p class="text-[11px] text-slate-500">{{ $hito['especialidad'] }} &bull; {{ $hito['estado_label'] }}</p>
+                                    <span class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full border text-[11px] font-semibold {{ $hito['semaforo_badge'] }}">
+                                        {{ $hito['semaforo_icono'] }} {{ $hito['semaforo_label'] }}
+                                    </span>
+                                </li>
+                            @endforeach
+                        </ol>
+                    </div>
+                @endif
             </div>
 
             {{-- Pie de Página Institucional --}}

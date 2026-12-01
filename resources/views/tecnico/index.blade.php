@@ -83,7 +83,7 @@
 
             <div class="bg-brandPrimario text-white p-4 flex justify-between items-center">
                 <h3 class="font-bold">Nuevo Estudio</h3>
-                <button @click="modalAbierto = false" class="text-white/70 hover:text-white">✕</button>
+                <button @click="modalAbierto = false" aria-label="Cerrar nuevo estudio" class="text-white/70 hover:text-white">✕</button>
             </div>
 
             <form method="POST" action="{{ route('tecnico.estudios.store') }}"
@@ -92,33 +92,33 @@
                 @csrf
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">Nombre del Paciente</label>
-                    <input type="text" name="paciente_nombre" required
+                    <label for="paciente_nombre" class="block text-xs font-bold text-gray-600 mb-1">Nombre del Paciente</label>
+                    <input type="text" id="paciente_nombre" name="paciente_nombre" required
                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-brandSecundario focus:outline-none">
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-gray-600 mb-1">DNI</label>
-                        <input type="text" name="paciente_dni" required
+                        <label for="paciente_dni" class="block text-xs font-bold text-gray-600 mb-1">DNI</label>
+                        <input type="text" id="paciente_dni" name="paciente_dni" required
                                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-brandSecundario focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-600 mb-1">Edad</label>
-                        <input type="number" name="paciente_edad" required
+                        <label for="paciente_edad" class="block text-xs font-bold text-gray-600 mb-1">Edad</label>
+                        <input type="number" id="paciente_edad" name="paciente_edad" required
                                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-brandSecundario focus:outline-none">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-gray-600 mb-1">Teléfono (opcional)</label>
-                        <input type="text" name="paciente_telefono" placeholder="261 555-1234"
+                        <label for="paciente_telefono" class="block text-xs font-bold text-gray-600 mb-1">Teléfono (opcional)</label>
+                        <input type="text" id="paciente_telefono" name="paciente_telefono" placeholder="261 555-1234"
                                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-brandSecundario focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-600 mb-1">Email (opcional)</label>
-                        <input type="email" name="paciente_email" placeholder="paciente@email.com"
+                        <label for="paciente_email" class="block text-xs font-bold text-gray-600 mb-1">Email (opcional)</label>
+                        <input type="email" id="paciente_email" name="paciente_email" placeholder="paciente@email.com"
                                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-brandSecundario focus:outline-none">
                     </div>
                 </div>
@@ -127,8 +127,8 @@
                 </p>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">Especialidad</label>
-                    <select name="especialidad_id" required
+                    <label for="especialidad_id" class="block text-xs font-bold text-gray-600 mb-1">Especialidad</label>
+                    <select id="especialidad_id" name="especialidad_id" required
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-brandSecundario focus:outline-none">
                         <option value="">Seleccionar...</option>
                         @foreach ($especialidades as $especialidad)
@@ -138,8 +138,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">Tipo de Estudio</label>
-                    <select name="tipo_estudio_id" required
+                    <label for="tipo_estudio_id" class="block text-xs font-bold text-gray-600 mb-1">Tipo de Estudio</label>
+                    <select id="tipo_estudio_id" name="tipo_estudio_id" required
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-brandSecundario focus:outline-none">
                         <option value="">Seleccionar...</option>
                         @foreach ($especialidades as $especialidad)
@@ -151,15 +151,15 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">Fecha del Estudio</label>
-                    <input type="datetime-local" name="fecha_estudio" required
+                    <label for="fecha_estudio" class="block text-xs font-bold text-gray-600 mb-1">Fecha del Estudio</label>
+                    <input type="datetime-local" id="fecha_estudio" name="fecha_estudio" required
                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-brandSecundario focus:outline-none">
                 </div>
 
                 {{-- Selector de Origen: Archivos Locales o Conexión PACS dcm4chee --}}
                 <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-3">
                     <div class="flex items-center justify-between">
-                        <label class="block text-xs font-bold text-slate-700">Imágenes y Datos Clínicos</label>
+                        <span class="block text-xs font-bold text-slate-700">Imágenes y Datos Clínicos</span>
                         <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-xs shadow-sm">
                             <button type="button" @click="origen = 'archivo'"
                                     :class="origen === 'archivo' ? 'bg-slate-900 text-white font-bold' : 'text-slate-600 hover:text-slate-900'"
@@ -182,14 +182,14 @@
 
                         <div class="grid grid-cols-3 gap-2">
                             <div class="col-span-2">
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">StudyInstanceUID</label>
-                                <input type="text" name="study_instance_uid" x-model="studyUid"
+                                <label for="study_instance_uid" class="block text-[11px] font-bold text-slate-700 mb-1">StudyInstanceUID</label>
+                                <input type="text" id="study_instance_uid" name="study_instance_uid" x-model="studyUid"
                                        placeholder="1.2.840.113619.2.55.3..."
                                        class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Modalidad</label>
-                                <select name="modalidad" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                <label for="modalidad" class="block text-[11px] font-bold text-slate-700 mb-1">Modalidad</label>
+                                <select id="modalidad" name="modalidad" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                                     <option value="CR">CR (Radiografía)</option>
                                     <option value="CT">CT (Tomografía)</option>
                                     <option value="MR">MR (Resonancia)</option>
@@ -202,18 +202,18 @@
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Accession Number (Opcional)</label>
-                            <input type="text" name="accession_number" placeholder="ACC-2026-001"
+                            <label for="accession_number" class="block text-[11px] font-bold text-slate-700 mb-1">Accession Number (Opcional)</label>
+                            <input type="text" id="accession_number" name="accession_number" placeholder="ACC-2026-001"
                                    class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                         </div>
                     </div>
 
                     {{-- Carga de archivos --}}
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                        <label for="archivos" class="block text-xs font-bold text-slate-700 mb-1">
                             Archivos adjuntos (PDF, JPG, PNG, DCM hasta 50MB c/u)
                         </label>
-                        <input type="file" name="archivos[]" multiple accept=".pdf,.jpg,.jpeg,.png,.dcm"
+                        <input type="file" id="archivos" name="archivos[]" multiple accept=".pdf,.jpg,.jpeg,.png,.dcm"
                                :required="origen === 'archivo' && !studyUid"
                                class="w-full border-2 border-dashed border-gray-300 rounded-lg p-3 text-xs text-gray-500 bg-white">
                         <p class="text-[10px] text-slate-400 mt-1" x-show="origen === 'pacs'">
@@ -233,8 +233,8 @@
                         <span class="text-xs font-bold text-purple-900">¿Es un estudio previo aportado por el paciente?</span>
                     </label>
                     <div x-show="esExterno" x-cloak class="space-y-1.5 pt-1">
-                        <label class="block text-[11px] font-bold text-purple-800">Institución / Centro médico de origen</label>
-                        <input type="text" name="institucion_origen" placeholder="Ej: Sanatorio Allende, Hospital Privado, Clínica Vélez..."
+                        <label for="institucion_origen" class="block text-[11px] font-bold text-purple-800">Institución / Centro médico de origen</label>
+                        <input type="text" id="institucion_origen" name="institucion_origen" placeholder="Ej: Sanatorio Allende, Hospital Privado, Clínica Vélez..."
                                class="w-full border border-purple-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-1 focus:ring-purple-500 focus:outline-none">
                         <p class="text-[10px] text-purple-700">Se registrará como antecedente histórico en la Línea de Tiempo del paciente para que el médico pueda compararlo directamente.</p>
                     </div>

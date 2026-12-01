@@ -106,7 +106,7 @@
                                                 <h3 class="font-bold text-sm">
                                                     {{ $esEditable ? 'Editar Informe' : 'Añadir Adenda al Informe' }}
                                                 </h3>
-                                                <button @click="modalAbierto = false" class="text-white/70 hover:text-white text-lg leading-none">&times;</button>
+                                                <button @click="modalAbierto = false" aria-label="Cerrar modal" class="text-white/70 hover:text-white text-lg leading-none">&times;</button>
                                             </div>
 
                                             <form method="POST" action="{{ $esEditable ? route('medico.informes.update', $estudio->id) : route('medico.adendas.store', $estudio->id) }}" class="p-6 space-y-4">

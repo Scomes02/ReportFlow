@@ -8,14 +8,14 @@ use Illuminate\Support\Facades\Route;
 | Autenticación
 |--------------------------------------------------------------------------
 */
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
+Route::get('/login', [AuthController::class, 'showLogin'])->middleware('throttle:60,1')->name('login');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Doble Factor de Autenticación (2FA)
-Route::get('/login/2fa', [AuthController::class, 'show2FA'])->name('2fa.challenge');
-Route::post('/login/2fa', [AuthController::class, 'verify2FA'])->name('2fa.verify');
-Route::post('/login/2fa/reenviar', [AuthController::class, 'resend2FA'])->name('2fa.resend');
+Route::get('/login/2fa', [AuthController::class, 'show2FA'])->middleware('throttle:60,1')->name('2fa.challenge');
+Route::post('/login/2fa', [AuthController::class, 'verify2FA'])->middleware('throttle:5,1')->name('2fa.verify');
+Route::post('/login/2fa/reenviar', [AuthController::class, 'resend2FA'])->middleware('throttle:1,1')->name('2fa.resend');
 Route::post('/login/2fa/cancelar', [AuthController::class, 'cancel2FA'])->name('2fa.cancel');
 
 /*
@@ -29,6 +29,7 @@ Route::get('/', function () {
 
 // Portal del Paciente / Entrega de Informe con Semáforo e Historial
 Route::get('/portal/paciente/estudio/{id}', [\App\Http\Controllers\Paciente\PacientePortalController::class, 'verInforme'])
+    ->middleware('signed')
     ->name('paciente.informe');
 
 /*
@@ -57,10 +58,10 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('role:medico')
         ->group(base_path('routes/medico.php'));
 
-    // RRHH
+    // RRHH (los administradores también pueden auditar productividad)
     Route::prefix('rrhh')
         ->name('rrhh.')
-        ->middleware('role:rrhh')
+        ->middleware('role:rrhh,admin')
         ->group(base_path('routes/rrhh.php'));
 
     // CALL CENTER
@@ -77,7 +78,16 @@ Route::middleware(['auth'])->group(function () {
 | Atajos para loguearse como cada rol sin pasar por el formulario, útiles
 | mientras se prueba en el entorno local. No existen fuera de 'local'.
 */
-if (app()->environment('local')) {
+if (app()->environment('local') && config('app.dev_logins', false)) {
+
+    // Doble condición: además del flag explícito, restringimos los atajos a IP local.
+    Route::middleware(function (\Illuminate\Http\Request $request, $next) {
+        $permitidas = config('app.dev_login_ips', ['127.0.0.1', '::1']);
+
+        abort_unless(in_array($request->ip(), $permitidas, true), 403, 'Los accesos de desarrollo no están disponibles para esta IP.');
+
+        return $next($request);
+    })->group(function () {
 
     Route::get('/dev-login', function () {
         $user = \App\Models\User::firstOrCreate(
@@ -142,5 +152,7 @@ if (app()->environment('local')) {
         auth()->login($user);
 
         return redirect('/callcenter/informes');
+    });
+
     });
 }

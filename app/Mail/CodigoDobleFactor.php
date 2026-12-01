@@ -20,7 +20,7 @@ class CodigoDobleFactor extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "ReportFlow — Tu código de verificación de acceso: {$this->codigo}",
+            subject: 'ReportFlow — Tu código de verificación de acceso',
         );
     }
 

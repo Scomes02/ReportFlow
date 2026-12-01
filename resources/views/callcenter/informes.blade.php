@@ -24,6 +24,13 @@
         <p class="text-xs text-gray-500 mt-0.5">Solo se muestran estudios ya firmados por el médico. Buscá por DNI para ubicar a un paciente puntual.</p>
     </div>
 
+    @if($dni !== '' && ! $dniValido)
+        <div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-lg text-sm">
+            <i class="fas fa-exclamation-triangle mr-1"></i>
+            Ingresá un DNI válido: solo números, entre 7 y 9 dígitos, sin puntos ni espacios.
+        </div>
+    @endif
+
     <form method="GET" action="{{ route('callcenter.informes') }}" class="flex gap-2 max-w-md">
         <input type="text" name="dni" value="{{ $dni }}" placeholder="Buscar por DNI del paciente..."
                class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-brandPrimario focus:outline-none">
@@ -60,7 +67,8 @@
                         <td class="px-4 py-3">{{ $informe->medico->name ?? 'Sin asignar' }}</td>
                         <td class="px-4 py-3 text-xs text-gray-500">{{ $informe->firmado_at?->format('d/m/Y - H:i') ?? 'N/A' }}</td>
                         <td class="px-4 py-3 text-end space-x-1.5 whitespace-nowrap">
-                            <a href="{{ route('paciente.informe', $informe->id) }}" target="_blank"
+                            <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('paciente.informe', ['id' => $informe->id], now()->addDays(7)) }}"
+                               target="_blank" rel="noopener noreferrer"
                                class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm transition-all">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                 <span>Ver / Imprimir</span>
@@ -110,16 +118,22 @@
                                                         class="px-4 py-2 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-100">
                                                     Cerrar
                                                 </button>
-                                                @if($informe->paciente_email)
-                                                    <button type="submit"
-                                                            class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg text-xs font-bold shadow-sm">
-                                                        <i class="fas fa-paper-plane mr-1"></i> {{ $informe->aviso_enviado_at ? 'Reenviar informe' : 'Enviar informe al paciente' }}
-                                                    </button>
+                                                @unless($informe->aviso_enviado_at)
+                                                    @if($informe->paciente_email)
+                                                        <button type="submit"
+                                                                class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg text-xs font-bold shadow-sm">
+                                                            <i class="fas fa-paper-plane mr-1"></i> Enviar informe al paciente
+                                                        </button>
+                                                    @else
+                                                        <span class="text-xs text-red-600 font-semibold self-center">
+                                                            Sin email cargado
+                                                        </span>
+                                                    @endif
                                                 @else
-                                                    <span class="text-xs text-red-600 font-semibold self-center">
-                                                        Sin email cargado
+                                                    <span class="text-xs text-emerald-700 font-semibold self-center">
+                                                        Aviso ya enviado
                                                     </span>
-                                                @endif
+                                                @endunless
                                             </form>
                                         </div>
                                     </div>

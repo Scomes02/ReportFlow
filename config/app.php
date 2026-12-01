@@ -123,4 +123,19 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Dev Logins y modo demo 2FA
+    |--------------------------------------------------------------------------
+    |
+    | Ambos flags son false por defecto. El controlador además exige un
+    | entorno local/testing para mostrar el OTP en pantalla, incluso si el
+    | flag demo se activara por error en producción.
+    |
+    */
+
+    'dev_logins' => (bool) env('DEV_LOGINS', false),
+
+    'two_factor_demo' => (bool) env('APP_2FA_DEMO', false),
+
 ];

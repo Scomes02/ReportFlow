@@ -162,11 +162,17 @@ class RrhhController extends Controller
      */
     public function archivoGeneral(Request $request): View
     {
+        $filtros = $request->validate([
+            'especialidad_id' => ['nullable', 'integer', 'exists:especialidades,id'],
+            'fecha_desde' => ['nullable', 'date_format:Y-m-d'],
+            'fecha_hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:fecha_desde'],
+        ]);
+
         $especialidades = Especialidad::orderBy('nombre')->get();
 
-        $especialidadId = $request->query('especialidad_id');
-        $fechaDesde = $request->query('fecha_desde');
-        $fechaHasta = $request->query('fecha_hasta');
+        $especialidadId = $filtros['especialidad_id'] ?? null;
+        $fechaDesde = $filtros['fecha_desde'] ?? null;
+        $fechaHasta = $filtros['fecha_hasta'] ?? null;
 
         $informes = Estudio::where('estado', 'informado')
             ->with(['tipoEstudio.especialidad', 'medico'])
@@ -199,6 +205,11 @@ class RrhhController extends Controller
      */
     public function archivoMes(Request $request, string $mes): View
     {
+        $filtros = $request->validate([
+            'especialidad_id' => ['nullable', 'integer', 'exists:especialidades,id'],
+            'mes' => ['required_without:mes_ruta', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+        ]);
+
         $expresionMes = DB::connection()->getDriverName() === 'sqlite'
             ? "strftime('%Y-%m', fecha_estudio)"
             : "DATE_FORMAT(fecha_estudio, '%Y-%m')";

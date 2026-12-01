@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\URL;
 
 class AvisoInformeListo extends Mailable
 {
@@ -30,6 +31,15 @@ class AvisoInformeListo extends Mailable
     {
         return new Content(
             view: 'emails.aviso-informe-listo',
+            with: [
+                // Enlace personal, firmado y con vencimiento: el correo no
+                // expone el informe completo ni datos clínicos del paciente.
+                'urlInforme' => URL::signedRoute(
+                    'paciente.informe',
+                    ['id' => $this->estudio->id],
+                    now()->addDays(7)
+                ),
+            ],
         );
     }
 }

@@ -1,3 +1,4 @@
+{{-- PROTOTIPO NO CABLEADO: maqueta con variables/usuarios de ejemplo; no refleja datos reales. --}}
 @extends('layouts.app')
 
 @section('titulo', 'Panel de Productividad')

@@ -1,3 +1,4 @@
+{{-- PROTOTIPO NO CABLEADO: maqueta estática con datos de ejemplo; no usar como pantalla funcional. --}}
 <!DOCTYPE html>
 <html lang="es">
 <head>

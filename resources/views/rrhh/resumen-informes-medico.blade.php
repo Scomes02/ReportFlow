@@ -6,7 +6,7 @@
 <div class="space-y-6">
     <!-- Botón Volver -->
     <div>
-        <a href="{{ route('rrhh.medicos', $especialidadSlug ?? '') }}"
+        <a href="{{ filled($especialidadSlug ?? null) ? route('rrhh.medicos', $especialidadSlug) : route('rrhh.especialidades') }}"
            class="text-xs text-gray-500 hover:text-brandPrimario font-bold flex items-center">
             <i class="fas fa-arrow-left mr-1.5"></i> Volver a Médicos
         </a>

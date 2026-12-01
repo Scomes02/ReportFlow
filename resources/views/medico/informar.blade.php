@@ -314,7 +314,7 @@
 
         const formData = new FormData();
         formData.append('audio', audioBlob, 'dictado.webm');
-        formData.append('prompt', '{{ $estudio->tipoEstudio->nombre ?? 'Estudio' }}, {{ $estudio->region_anatomica_efectiva ?? 'general' }}');
+        formData.append('prompt', @js(($estudio->tipoEstudio->nombre ?? 'Estudio') . ', ' . ($estudio->region_anatomica_efectiva ?? 'general')));
 
         try {
             const response = await fetch('{{ route('medico.dictado.transcribir') }}', {
@@ -408,14 +408,14 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="18" rx="1"/><rect x="13" y="3" width="8" height="18" rx="1"/></svg>
                 <span x-text="modoComparativo ? 'Vista Simple' : 'Comparar Lado a Lado (1x2)'"></span>
                 @if($lineaTiempo->count() > 1)
-                    <span class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-white/20 text-current">
+                    <span class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-white/20 text-current">
                         {{ $lineaTiempo->count() - 1 }} previo(s)
                     </span>
                 @endif
             </button>
 
             @if($estudio->tieneDicom() && $viewerUrl)
-                <a href="{{ $viewerUrl }}" target="_blank" 
+                <a href="{{ $viewerUrl }}" target="_blank" rel="noopener noreferrer"
                    style="background-color: #4f46e5; color: #ffffff;"
                    title="Abrir este estudio en la consola web oficial de dcm4chee"
                    class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-sm">
@@ -603,7 +603,7 @@
                                     <div class="flex items-center gap-1">
                                         <template x-if="estudioPrevioSeleccionado.es_pdf && estudioPrevioSeleccionado.url">
                                             <div class="flex items-center gap-1 pointer-events-auto">
-                                                <a :href="estudioPrevioSeleccionado.url" target="_blank"
+                                                <a :href="estudioPrevioSeleccionado.url" target="_blank" rel="noopener noreferrer"
                                                    class="px-2 py-0.5 rounded bg-slate-800/90 hover:bg-slate-700 text-cyan-300 hover:text-white border border-slate-700 text-[10px] font-bold transition flex items-center gap-1 shadow"
                                                    title="Abrir PDF en pestaña nueva para lectura completa o imprimir">
                                                     <span>↗ Pestaña</span>
@@ -722,13 +722,13 @@
                                 <span class="text-[10px] font-mono font-bold text-slate-500">{{ $item['fecha'] }}</span>
                                 <div class="flex items-center gap-1">
                                     @if($item['es_actual'])
-                                        <span class="px-1.5 py-0.2 rounded text-[9px] font-black bg-emerald-600 text-white">ACTUAL</span>
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-600 text-white">ACTUAL</span>
                                     @else
                                         @if($item['es_externo'])
-                                            <span class="px-1.5 py-0.2 rounded text-[8px] font-black bg-purple-600 text-white shadow-xs" title="Estudio traído por el paciente de otra institución">EXTERNO</span>
+                                            <span class="px-1.5 py-0.5 rounded text-[8px] font-black bg-purple-600 text-white shadow-sm" title="Estudio traído por el paciente de otra institución">EXTERNO</span>
                                         @endif
                                         @if($item['es_pdf'])
-                                            <span class="px-1 py-0.2 rounded text-[8px] font-bold bg-red-100 text-red-700 border border-red-300 font-mono">PDF</span>
+                                            <span class="px-1 py-0.5 rounded text-[8px] font-bold bg-red-100 text-red-700 border border-red-300 font-mono">PDF</span>
                                         @endif
                                         <span class="text-[10px]">{{ $item['semaforo_icono'] ?? '🟢' }}</span>
                                     @endif
@@ -856,7 +856,7 @@
                                                 title="Dictar diagnóstico con Whisper Local (presione para comenzar)">
                                             <svg class="w-3.5 h-3.5 text-indigo-600 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
                                             <span>🎙️ Dictar por Voz</span>
-                                            <span class="px-1 py-0.2 rounded text-[9px] font-mono font-bold bg-indigo-200 text-indigo-800">Local AI</span>
+                                            <span class="px-1 py-0.5 rounded text-[9px] font-mono font-bold bg-indigo-200 text-indigo-800">Local AI</span>
                                         </button>
 
                                         {{-- Estado grabando --}}
@@ -871,7 +871,7 @@
                                             <button type="button" 
                                                     @click="cancelarDictado()" 
                                                     class="text-rose-400 hover:text-rose-800 ml-1 text-xs cursor-pointer" 
-                                                    title="Descartar audio sin transcribir">
+                                                    title="Descartar audio sin transcribir" aria-label="Descartar audio sin transcribir">
                                                 ✕
                                             </button>
                                         </div>
@@ -888,7 +888,7 @@
                                     <button type="button" 
                                             @click="iniciarServicioWhisper()"
                                             :disabled="iniciandoServicio"
-                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition-all shadow-xs cursor-pointer group disabled:opacity-60"
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition-all shadow-sm cursor-pointer group disabled:opacity-60"
                                             title="Haga clic para encender el servicio de IA de dictado automáticamente sin ir al escritorio">
                                         <template x-if="!iniciandoServicio">
                                             <span class="flex items-center gap-1">
@@ -908,19 +908,19 @@
                         </div>
 
                         {{-- Mensajes de estado del dictado --}}
-                        <div x-show="mensajeDictado && (campoActivoDictado === 'campoInforme' || iniciandoServicio)" x-cloak class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg flex items-center justify-between shadow-xs">
+                        <div x-show="mensajeDictado && (campoActivoDictado === 'campoInforme' || iniciandoServicio)" x-cloak class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg flex items-center justify-between shadow-sm">
                             <span class="flex items-center gap-1.5 font-medium">
                                 <span>✨</span>
                                 <span x-text="mensajeDictado"></span>
                             </span>
-                            <button type="button" @click="mensajeDictado = ''" class="text-emerald-500 hover:text-emerald-800 text-sm font-bold">&times;</button>
+                            <button type="button" @click="mensajeDictado = ''" aria-label="Cerrar mensaje" class="text-emerald-500 hover:text-emerald-800 text-sm font-bold">&times;</button>
                         </div>
-                        <div x-show="errorDictado && (campoActivoDictado === 'campoInforme' || iniciandoServicio)" x-cloak class="text-[11px] text-rose-800 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg flex items-center justify-between shadow-xs">
+                        <div x-show="errorDictado && (campoActivoDictado === 'campoInforme' || iniciandoServicio)" x-cloak class="text-[11px] text-rose-800 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg flex items-center justify-between shadow-sm">
                             <span class="flex items-center gap-1.5 font-medium">
                                 <span>⚠️</span>
                                 <span x-text="errorDictado"></span>
                             </span>
-                            <button type="button" @click="errorDictado = null" class="text-rose-500 hover:text-rose-800 text-sm font-bold">&times;</button>
+                            <button type="button" @click="errorDictado = null" aria-label="Cerrar error" class="text-rose-500 hover:text-rose-800 text-sm font-bold">&times;</button>
                         </div>
 
                         <textarea x-ref="campoInforme" name="informe" rows="10" required minlength="3"
@@ -941,9 +941,9 @@
                             
                             {{-- Selector visual del Semáforo --}}
                             <div class="grid grid-cols-2 gap-2 text-xs">
-                                <label class="border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer transition"
+                                <label class="border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer transition focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2"
                                        :class="semaforoSalud === 'favorable' ? 'border-emerald-500 bg-emerald-50/70 font-bold text-emerald-900 ring-1 ring-emerald-500' : 'border-slate-200 text-slate-700 hover:bg-slate-50'">
-                                    <input type="radio" name="semaforo_salud" value="favorable" x-model="semaforoSalud" class="hidden">
+                                    <input type="radio" name="semaforo_salud" value="favorable" x-model="semaforoSalud" class="sr-only">
                                     <span class="text-base">🟢</span>
                                     <div>
                                         <p class="font-bold">Favorable / Normal</p>
@@ -951,9 +951,9 @@
                                     </div>
                                 </label>
 
-                                <label class="border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer transition"
+                                <label class="border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer transition focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2"
                                        :class="semaforoSalud === 'estable' ? 'border-sky-500 bg-sky-50/70 font-bold text-sky-900 ring-1 ring-sky-500' : 'border-slate-200 text-slate-700 hover:bg-slate-50'">
-                                    <input type="radio" name="semaforo_salud" value="estable" x-model="semaforoSalud" class="hidden">
+                                    <input type="radio" name="semaforo_salud" value="estable" x-model="semaforoSalud" class="sr-only">
                                     <span class="text-base">🔵</span>
                                     <div>
                                         <p class="font-bold">Estable sin cambios</p>
@@ -961,9 +961,9 @@
                                     </div>
                                 </label>
 
-                                <label class="border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer transition"
+                                <label class="border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer transition focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2"
                                        :class="semaforoSalud === 'control_requerido' ? 'border-amber-500 bg-amber-50/70 font-bold text-amber-900 ring-1 ring-amber-500' : 'border-slate-200 text-slate-700 hover:bg-slate-50'">
-                                    <input type="radio" name="semaforo_salud" value="control_requerido" x-model="semaforoSalud" class="hidden">
+                                    <input type="radio" name="semaforo_salud" value="control_requerido" x-model="semaforoSalud" class="sr-only">
                                     <span class="text-base">🟡</span>
                                     <div>
                                         <p class="font-bold">Control Periódico</p>
@@ -971,9 +971,9 @@
                                     </div>
                                 </label>
 
-                                <label class="border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer transition"
+                                <label class="border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer transition focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2"
                                        :class="semaforoSalud === 'atencion_inmediata' ? 'border-rose-500 bg-rose-50/70 font-bold text-rose-900 ring-1 ring-rose-500' : 'border-slate-200 text-slate-700 hover:bg-slate-50'">
-                                    <input type="radio" name="semaforo_salud" value="atencion_inmediata" x-model="semaforoSalud" class="hidden">
+                                    <input type="radio" name="semaforo_salud" value="atencion_inmediata" x-model="semaforoSalud" class="sr-only">
                                     <span class="text-base">🔴</span>
                                     <div>
                                         <p class="font-bold">Atención Inmediata</p>
@@ -998,11 +998,11 @@
                                             <button type="button" 
                                                     x-show="!dictando && !procesandoAudio" 
                                                     @click="toggleDictado('campoResumenEvolucion')"
-                                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all shadow-xs cursor-pointer group"
+                                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all shadow-sm cursor-pointer group"
                                                     title="Dictar evolución temporal con Whisper Local">
                                                 <svg class="w-3.5 h-3.5 text-indigo-600 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
                                                 <span>🎙️ Dictar</span>
-                                                <span class="px-1 py-0.2 rounded text-[9px] font-mono font-bold bg-indigo-200 text-indigo-800">Local AI</span>
+                                                <span class="px-1 py-0.5 rounded text-[9px] font-mono font-bold bg-indigo-200 text-indigo-800">Local AI</span>
                                             </button>
 
                                             {{-- Estado grabando --}}
@@ -1010,7 +1010,7 @@
                                                 <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping"></span>
                                                 <span>Grabando evolución: <span x-text="formatoTiempo(segundosDictado)"></span></span>
                                                 <button type="button" @click="detenerDictado('campoResumenEvolucion')" class="ml-1 bg-rose-600 hover:bg-rose-700 text-white px-2 py-0.5 rounded text-[11px] font-bold transition cursor-pointer">⏹️ Detener</button>
-                                                <button type="button" @click="cancelarDictado()" class="text-rose-400 hover:text-rose-800 ml-1 text-xs cursor-pointer" title="Descartar audio">✕</button>
+                                                <button type="button" @click="cancelarDictado()" class="text-rose-400 hover:text-rose-800 ml-1 text-xs cursor-pointer" title="Descartar audio" aria-label="Descartar audio sin transcribir">✕</button>
                                             </div>
 
                                             {{-- Estado procesando --}}
@@ -1026,7 +1026,7 @@
                                         <button type="button" 
                                                 @click="iniciarServicioWhisper()"
                                                 :disabled="iniciandoServicio"
-                                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition-all shadow-xs cursor-pointer group disabled:opacity-60"
+                                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition-all shadow-sm cursor-pointer group disabled:opacity-60"
                                                 title="Haga clic para encender el servicio de IA de dictado automáticamente sin ir al escritorio">
                                             <template x-if="!iniciandoServicio">
                                                 <span class="flex items-center gap-1">
@@ -1046,19 +1046,19 @@
                             </div>
 
                             {{-- Mensajes de estado del dictado --}}
-                            <div x-show="mensajeDictado && (campoActivoDictado === 'campoResumenEvolucion' || iniciandoServicio)" x-cloak class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg mb-1.5 flex items-center justify-between shadow-xs">
+                            <div x-show="mensajeDictado && (campoActivoDictado === 'campoResumenEvolucion' || iniciandoServicio)" x-cloak class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg mb-1.5 flex items-center justify-between shadow-sm">
                                 <span class="flex items-center gap-1.5 font-medium">
                                     <span>✨</span>
                                     <span x-text="mensajeDictado"></span>
                                 </span>
-                                <button type="button" @click="mensajeDictado = ''" class="text-emerald-500 hover:text-emerald-800 text-sm font-bold">&times;</button>
+                                <button type="button" @click="mensajeDictado = ''" aria-label="Cerrar mensaje" class="text-emerald-500 hover:text-emerald-800 text-sm font-bold">&times;</button>
                             </div>
-                            <div x-show="errorDictado && (campoActivoDictado === 'campoResumenEvolucion' || iniciandoServicio)" x-cloak class="text-[11px] text-rose-800 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg mb-1.5 flex items-center justify-between shadow-xs">
+                            <div x-show="errorDictado && (campoActivoDictado === 'campoResumenEvolucion' || iniciandoServicio)" x-cloak class="text-[11px] text-rose-800 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg mb-1.5 flex items-center justify-between shadow-sm">
                                 <span class="flex items-center gap-1.5 font-medium">
                                     <span>⚠️</span>
                                     <span x-text="errorDictado"></span>
                                 </span>
-                                <button type="button" @click="errorDictado = null" class="text-rose-500 hover:text-rose-800 text-sm font-bold">&times;</button>
+                                <button type="button" @click="errorDictado = null" aria-label="Cerrar error" class="text-rose-500 hover:text-rose-800 text-sm font-bold">&times;</button>
                             </div>
 
                             <textarea x-ref="campoResumenEvolucion" name="resumen_evolucion" rows="5"
@@ -1100,7 +1100,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                     Devolver estudio al técnico
                 </h3>
-                <button @click="modalRechazo = false" class="text-white/80 hover:text-white transition-colors text-lg leading-none">&times;</button>
+                <button @click="modalRechazo = false" aria-label="Cerrar devolución al técnico" class="text-white/80 hover:text-white transition-colors text-lg leading-none">&times;</button>
             </div>
 
             <form method="POST" action="{{ route('medico.estudios.rechazar', $estudio->id) }}" class="p-6 space-y-4">
@@ -1151,6 +1151,7 @@
                     </div>
                 </div>
                 <button type="button" @click="modalExternoAbierto = false"
+                        aria-label="Cerrar carga de estudio externo"
                         class="text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition text-lg font-bold">
                     ✕
                 </button>

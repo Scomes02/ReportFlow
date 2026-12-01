@@ -12,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'email', 'password', 'role', 'especialidad_id', 'two_factor_code', 'two_factor_expires_at', 'two_factor_enabled'])]
+#[Fillable(['name', 'email', 'password', 'role', 'especialidad_id'])]
 #[Hidden(['password', 'remember_token', 'two_factor_code'])]
 class User extends Authenticatable
 {
@@ -36,13 +36,16 @@ class User extends Authenticatable
 
     /**
      * Genera un código de 6 dígitos seguro y define su vencimiento (10 min).
+     *
+     * En la base nunca se guarda el código en claro: se almacena un HMAC
+     * truncado a 10 caracteres, que es el tamaño de la columna existente.
      */
     public function generarCodigo2FA(): string
     {
         $codigo = sprintf('%06d', random_int(100000, 999999));
 
         $this->forceFill([
-            'two_factor_code' => $codigo,
+            'two_factor_code' => $this->hashCodigo2FA($codigo),
             'two_factor_expires_at' => now()->addMinutes(10),
         ])->save();
 
@@ -50,7 +53,17 @@ class User extends Authenticatable
     }
 
     /**
+     * Hash determinista del código. La clave de la app actúa como pepper,
+     * así el valor guardado no permite reconstruir el OTP.
+     */
+    public function hashCodigo2FA(string $codigo): string
+    {
+        return substr(hash_hmac('sha256', $codigo, (string) config('app.key')), 0, 10);
+    }
+
+    /**
      * Valida si el código proporcionado coincide y no está vencido.
+     * No consume el código: para eso usar consumirCodigo2FA().
      */
     public function validarCodigo2FA(string $codigo): bool
     {
@@ -62,7 +75,34 @@ class User extends Authenticatable
             return false;
         }
 
-        return hash_equals((string) $this->two_factor_code, (string) $codigo);
+        return hash_equals((string) $this->two_factor_code, $this->hashCodigo2FA($codigo));
+    }
+
+    /**
+     * Valida y consume el código en una única actualización condicional.
+     * Esto evita que dos request concurrentes acepten el mismo OTP.
+     */
+    public function consumirCodigo2FA(string $codigo): bool
+    {
+        $actualizados = static::query()
+            ->whereKey($this->getKey())
+            ->whereNotNull('two_factor_code')
+            ->whereNotNull('two_factor_expires_at')
+            ->where('two_factor_expires_at', '>', now())
+            ->where('two_factor_code', $this->hashCodigo2FA($codigo))
+            ->update([
+                'two_factor_code' => null,
+                'two_factor_expires_at' => null,
+            ]);
+
+        if ($actualizados === 1) {
+            $this->forceFill([
+                'two_factor_code' => null,
+                'two_factor_expires_at' => null,
+            ]);
+        }
+
+        return $actualizados === 1;
     }
 
     /**

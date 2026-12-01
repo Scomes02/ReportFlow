@@ -1,7 +1,14 @@
 <?php
 
 use Illuminate\Support\Str;
+use PDO;
 use Pdo\Mysql;
+
+// Pdo\Mysql::ATTR_SSL_CA solo existe en PHP >= 8.4, pero el proyecto admite
+// PHP 8.3. Se usa la constante PDO clásica como fallback en versiones previas.
+$mysqlSslCaAttribute = defined(Mysql::class.'::ATTR_SSL_CA')
+    ? Mysql::ATTR_SSL_CA
+    : (extension_loaded('pdo_mysql') ? PDO::MYSQL_ATTR_SSL_CA : null);
 
 return [
 
@@ -59,8 +66,8 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+            'options' => extension_loaded('pdo_mysql') && $mysqlSslCaAttribute !== null ? array_filter([
+                $mysqlSslCaAttribute => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
@@ -79,8 +86,8 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+            'options' => extension_loaded('pdo_mysql') && $mysqlSslCaAttribute !== null ? array_filter([
+                $mysqlSslCaAttribute => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 

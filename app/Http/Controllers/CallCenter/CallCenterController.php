@@ -23,16 +23,23 @@ class CallCenterController extends Controller
     public function index(Request $request): View
     {
         $dni = trim((string) $request->query('dni', ''));
+        $dniValido = preg_match('/^\d{7,9}$/', $dni) === 1;
 
         $informes = Estudio::query()
             ->where('estado', 'informado')
             ->with(['tipoEstudio', 'medico'])
-            ->when($dni !== '', fn ($query) => $query->where('paciente_dni', 'like', "%{$dni}%"))
+            ->when($dni !== '', function ($query) use ($dni, $dniValido) {
+                // Búsqueda exacta: un DNI inválido (por ejemplo "%") no debe
+                // convertirse en un comodín que liste todos los informes.
+                $dniValido
+                    ? $query->where('paciente_dni', $dni)
+                    : $query->whereRaw('1 = 0');
+            })
             ->latest('firmado_at')
             ->paginate(15)
             ->withQueryString();
 
-        return view('callcenter.informes', compact('informes', 'dni'));
+        return view('callcenter.informes', compact('informes', 'dni', 'dniValido'));
     }
 
     /**
@@ -53,18 +60,36 @@ class CallCenterController extends Controller
             return back()->with('error', 'El paciente no tiene un email válido cargado. Actualizá el contacto antes de enviar el informe.');
         }
 
+        // Condición atómica: sólo el request que logra pasar aviso_enviado_at
+        // de NULL a una fecha puede enviar. Así dos POST concurrentes (o un
+        // doble clic) no generan dos correos ni sobrescriben la fecha original.
+        $enviadoAt = now();
+        $reclamado = Estudio::whereKey($id)
+            ->whereNull('aviso_enviado_at')
+            ->update([
+                'aviso_enviado_at' => $enviadoAt,
+                'aviso_enviado_por' => $request->user()->id,
+            ]);
+
+        if ($reclamado !== 1) {
+            return back()->with('error', 'El aviso ya fue enviado anteriormente. No se reenvió el correo.');
+        }
+
         try {
             Mail::to($email)->send(new AvisoInformeListo($estudio));
         } catch (Throwable $e) {
+            // Se deshace la marca para permitir un nuevo intento.
+            Estudio::whereKey($id)
+                ->where('aviso_enviado_at', $enviadoAt->format('Y-m-d H:i:s'))
+                ->update([
+                    'aviso_enviado_at' => null,
+                    'aviso_enviado_por' => null,
+                ]);
+
             report($e);
 
             return back()->with('error', 'No se pudo enviar el correo. Revisá la configuración de mail e intentá nuevamente.');
         }
-
-        $estudio->forceFill([
-            'aviso_enviado_at' => now(),
-            'aviso_enviado_por' => $request->user()->id,
-        ])->save();
 
         return back()->with(
             'success',

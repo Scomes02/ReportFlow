@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Paciente;
 use App\Http\Controllers\Controller;
 use App\Models\Estudio;
 use App\Services\HistorialPacienteService;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PacientePortalController extends Controller
@@ -20,13 +21,24 @@ class PacientePortalController extends Controller
      * - Informe técnico oficial firmado digitalmente por el especialista
      * - Formato optimizado para visualización y descarga / impresión directa en PDF
      */
-    public function verInforme(int $id): View
+    public function verInforme(Request $request, int $id): View
     {
+        // El enlace del portal es personal y caduca: sin firma válida no se
+        // entrega ningún dato clínico, incluso si se conoce el ID del estudio.
+        if (! $request->hasValidSignature()) {
+            abort(403, 'Este enlace no es válido o ya expiró. Solicitá uno nuevo al hospital.');
+        }
+
         $estudio = Estudio::with(['tipoEstudio.especialidad', 'medico', 'tecnico', 'archivos'])
             ->findOrFail($id);
 
-        $lineaTiempo = $this->historialService->obtenerLineaDeTiempo($estudio->paciente_dni, $estudio->id);
+        if (! $estudio->estaListoParaEntregar()) {
+            abort(403, 'El informe todavía no está listo para entregar al paciente.');
+        }
 
-        return view('portal.informe-paciente', compact('estudio', 'lineaTiempo'));
+        $lineaTiempo = $this->historialService->obtenerLineaDeTiempo($estudio->paciente_dni, $estudio->id);
+        $semaforo = $estudio->semaforo_salud;
+
+        return view('portal.informe-paciente', compact('estudio', 'lineaTiempo', 'semaforo'));
     }
 }

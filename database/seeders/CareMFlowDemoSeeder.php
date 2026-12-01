@@ -10,6 +10,7 @@ use App\Models\Estudio;
 use App\Models\TipoEstudio;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
@@ -104,7 +105,7 @@ class CareMFlowDemoSeeder extends Seeder
         $robertoEmail = 'roberto.alvarez@gmail.com';
 
         // Estudio 1 de Roberto: Ecocardiograma (hace 8 meses)
-        $estudioEco = Estudio::create([
+        $estudioEco = $this->guardarEstudioDemo([
             'paciente_nombre' => $robertoNombre,
             'paciente_dni' => $robertoDni,
             'paciente_edad' => 46,
@@ -117,6 +118,8 @@ class CareMFlowDemoSeeder extends Seeder
             'estado' => EstadoEstudio::Informado,
             'region_anatomica' => 'cardiovascular',
             'modalidad' => 'US',
+            'study_instance_uid' => '1.2.840.113619.2.55.12.28451236.1',
+            'accession_number' => 'ACC-CARE-001',
             'informe' => "Ecocardiograma Doppler Color:\nVentrículo izquierdo dilatado con motilidad global deprimida. Fracción de eyección calculada en 42%. Signos compatibles con insuficiencia cardíaca congestiva e hipertensión venocapilar pulmonar secundaria. Leve reflujo mitral funcional.\nConclusión: Cardiopatía dilatada con disfunción sistólica moderada.",
             'informe_paciente' => "Hola Roberto:\nTu estudio muestra que el músculo de tu corazón está trabajando con un poco menos de fuerza de lo habitual (bombea al 42% en lugar de los valores típicos superiores al 55%). Esto puede generar sensación de falta de aire o cansancio al realizar esfuerzos.\nTu médico cardiólogo ajustará la medicación para aliviar la carga de trabajo de tu corazón.",
             'semaforo_salud' => SemaforoSalud::ControlRequerido,
@@ -127,7 +130,7 @@ class CareMFlowDemoSeeder extends Seeder
         $this->guardarArchivoDemo($estudioEco, 'ecocardiograma_doppler.svg', $svgEcocardiograma);
 
         // Estudio 2 de Roberto: Rx Tórax (hace 3 meses)
-        $estudioRxPrevio = Estudio::create([
+        $estudioRxPrevio = $this->guardarEstudioDemo([
             'paciente_nombre' => $robertoNombre,
             'paciente_dni' => $robertoDni,
             'paciente_edad' => 46,
@@ -140,6 +143,8 @@ class CareMFlowDemoSeeder extends Seeder
             'estado' => EstadoEstudio::Informado,
             'region_anatomica' => 'torax',
             'modalidad' => 'CR',
+            'study_instance_uid' => '1.2.840.113619.2.55.12.28451236.2',
+            'accession_number' => 'ACC-CARE-002',
             'informe' => "Radiografía de Tórax Digital:\nIncremento simétrico de la trama vascular hilio-basal bilateral compatible con redistribución de flujo. Seno costofrénico derecho con ocupación por derrame pleural laminar moderado. Índice cardiotorácico aumentado (0.58), compatible con cardiomegalia grado II a expensas de cavidades izquierdas.",
             'informe_paciente' => "Estimado Roberto:\nEn la placa de tórax se observa una pequeña acumulación de líquido en la base del pulmón derecho y la silueta del corazón algo agrandada. Esto coincide con el trabajo que viene realizando tu corazón y explica la sensación de pesadéz al respirar.\nEs fundamental continuar con la medicación indicada por tu especialista.",
             'semaforo_salud' => SemaforoSalud::ControlRequerido,
@@ -150,7 +155,7 @@ class CareMFlowDemoSeeder extends Seeder
         $this->guardarArchivoDemo($estudioRxPrevio, 'rx_torax_previa.svg', $svgRxToraxPrevio);
 
         // Estudio 3 de Roberto: Rx Tórax Frente y Perfil ACTUAL (Hoy - Pendiente de informar)
-        $estudioRxActual = Estudio::create([
+        $estudioRxActual = $this->guardarEstudioDemo([
             'paciente_nombre' => $robertoNombre,
             'paciente_dni' => $robertoDni,
             'paciente_edad' => 46,
@@ -162,8 +167,8 @@ class CareMFlowDemoSeeder extends Seeder
             'estado' => EstadoEstudio::Nuevo,
             'region_anatomica' => 'torax',
             'modalidad' => 'CR',
-            'study_instance_uid' => '1.2.840.113619.2.55.3.28451236.4521',
-            'accession_number' => 'ACC-20261028-001',
+            'study_instance_uid' => '1.2.840.113619.2.55.12.28451236.3',
+            'accession_number' => 'ACC-CARE-005',
             'pacs_status' => 'ONLINE',
         ]);
         $this->guardarArchivoDemo($estudioRxActual, 'rx_torax_actual.svg', $svgRxToraxActual);
@@ -175,7 +180,7 @@ class CareMFlowDemoSeeder extends Seeder
         $florenciaNombre = 'María Florencia Acosta';
 
         // Estudio previo informado (hace 5 meses)
-        $estudioFlorenciaPrevio = Estudio::create([
+        $estudioFlorenciaPrevio = $this->guardarEstudioDemo([
             'paciente_nombre' => $florenciaNombre,
             'paciente_dni' => $florenciaDni,
             'paciente_edad' => 38,
@@ -188,6 +193,8 @@ class CareMFlowDemoSeeder extends Seeder
             'estado' => EstadoEstudio::Informado,
             'region_anatomica' => 'cerebro',
             'modalidad' => 'CT',
+            'study_instance_uid' => '1.2.840.113619.2.55.12.33654789.1',
+            'accession_number' => 'ACC-CARE-003',
             'informe' => "Tomografía Computada de Cerebro:\nEstructuras encefálicas simétricas. Sistema ventricular y cisternas de la base de morfología y calibre conservados. No se observan colecciones hemáticas ni áreas de isquemia aguda. Discreto engrosamiento mucoso en celdillas etmoidales.",
             'informe_paciente' => "Hola Florencia:\nTu tomografía cerebral está normal. No se observan lesiones, inflamaciones agudas ni signos de alerta. Hay una leve congestión en los senos nasales habitual por alergia.",
             'semaforo_salud' => SemaforoSalud::Favorable,
@@ -198,7 +205,7 @@ class CareMFlowDemoSeeder extends Seeder
         $this->guardarArchivoDemo($estudioFlorenciaPrevio, 'ct_cerebro_previo.svg', $svgCtCerebro);
 
         // Estudio nuevo de Florencia (Hoy - Pendiente)
-        $estudioFlorenciaActual = Estudio::create([
+        $estudioFlorenciaActual = $this->guardarEstudioDemo([
             'paciente_nombre' => $florenciaNombre,
             'paciente_dni' => $florenciaDni,
             'paciente_edad' => 38,
@@ -210,8 +217,8 @@ class CareMFlowDemoSeeder extends Seeder
             'estado' => EstadoEstudio::Nuevo,
             'region_anatomica' => 'cerebro',
             'modalidad' => 'CT',
-            'study_instance_uid' => '1.2.840.113619.2.55.3.33654789.6234',
-            'accession_number' => 'ACC-20261028-002',
+            'study_instance_uid' => '1.2.840.113619.2.55.12.33654789.2',
+            'accession_number' => 'ACC-CARE-006',
             'pacs_status' => 'ONLINE',
         ]);
         $this->guardarArchivoDemo($estudioFlorenciaActual, 'ct_cerebro_actual.svg', $svgCtCerebro);
@@ -222,7 +229,7 @@ class CareMFlowDemoSeeder extends Seeder
         $diegoDni = '25874123';
         $diegoNombre = 'Diego Fernando Molina';
 
-        $estudioDiegoPrevio = Estudio::create([
+        $estudioDiegoPrevio = $this->guardarEstudioDemo([
             'paciente_nombre' => $diegoNombre,
             'paciente_dni' => $diegoDni,
             'paciente_edad' => 51,
@@ -235,6 +242,8 @@ class CareMFlowDemoSeeder extends Seeder
             'estado' => EstadoEstudio::Informado,
             'region_anatomica' => 'musculoesqueletico',
             'modalidad' => 'MR',
+            'study_instance_uid' => '1.2.840.113619.2.55.12.25874123.1',
+            'accession_number' => 'ACC-CARE-004',
             'informe' => "RMN de Rodilla Derecha:\nMenisco medial con hiperintensidad grado I en cuerno posterior compatible con degeneración mucoide sin solución de continuidad en superficie articular. Ligamentos cruzados y colaterales íntegros. Discreto derrame articular sinovial.",
             'informe_paciente' => "Hola Diego:\nTu resonancia muestra un desgaste inicial leve en el cartílago de la rodilla derecha sin rotura ligamentaria ni meniscal importante. Con kinesiología y fortalecimiento muscular suele evolucionar muy bien.",
             'semaforo_salud' => SemaforoSalud::Estable,
@@ -244,7 +253,7 @@ class CareMFlowDemoSeeder extends Seeder
         ]);
         $this->guardarArchivoDemo($estudioDiegoPrevio, 'rmn_rodilla_previa.svg', $svgRmRodilla);
 
-        $estudioDiegoActual = Estudio::create([
+        $estudioDiegoActual = $this->guardarEstudioDemo([
             'paciente_nombre' => $diegoNombre,
             'paciente_dni' => $diegoDni,
             'paciente_edad' => 51,
@@ -256,8 +265,8 @@ class CareMFlowDemoSeeder extends Seeder
             'estado' => EstadoEstudio::Nuevo,
             'region_anatomica' => 'musculoesqueletico',
             'modalidad' => 'MR',
-            'study_instance_uid' => '1.2.840.113619.2.55.3.25874123.4123',
-            'accession_number' => 'ACC-20261028-003',
+            'study_instance_uid' => '1.2.840.113619.2.55.12.25874123.2',
+            'accession_number' => 'ACC-CARE-007',
             'pacs_status' => 'ONLINE',
         ]);
         $this->guardarArchivoDemo($estudioDiegoActual, 'rmn_rodilla_actual.svg', $svgRmRodilla);
@@ -268,7 +277,7 @@ class CareMFlowDemoSeeder extends Seeder
         $sergioDni = '22147896';
         $sergioNombre = 'Sergio Daniel Ledesma';
 
-        $estudioSergio = Estudio::create([
+        $estudioSergio = $this->guardarEstudioDemo([
             'paciente_nombre' => $sergioNombre,
             'paciente_dni' => $sergioDni,
             'paciente_edad' => 59,
@@ -280,11 +289,25 @@ class CareMFlowDemoSeeder extends Seeder
             'estado' => EstadoEstudio::Nuevo,
             'region_anatomica' => 'cardiovascular',
             'modalidad' => 'XA',
-            'study_instance_uid' => '1.2.840.113619.2.55.3.22147896.5123',
-            'accession_number' => 'ACC-20261028-004',
+            'study_instance_uid' => '1.2.840.113619.2.55.12.22147896.1',
+            'accession_number' => 'ACC-CARE-008',
             'pacs_status' => 'ONLINE',
         ]);
         $this->guardarArchivoDemo($estudioSergio, 'angiografia_coronaria.svg', $svgEcocardiograma);
+    }
+
+    /**
+     * Crea o actualiza un estudio demo sin duplicarlo al volver a sembrar.
+     * Usa el UID DICOM como clave estable cuando está presente; si no, usa
+     * DNI + fecha del estudio + tipo de estudio.
+     */
+    private function guardarEstudioDemo(array $atributos): Estudio
+    {
+        $clave = !empty($atributos['study_instance_uid'])
+            ? ['study_instance_uid' => $atributos['study_instance_uid']]
+            : Arr::only($atributos, ['paciente_dni', 'fecha_estudio', 'tipo_estudio_id']);
+
+        return Estudio::updateOrCreate($clave, $atributos);
     }
 
     /**

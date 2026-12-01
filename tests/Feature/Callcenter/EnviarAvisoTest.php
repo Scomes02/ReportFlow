@@ -10,6 +10,7 @@ use App\Models\TipoEstudio;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class EnviarAvisoTest extends TestCase
@@ -18,6 +19,7 @@ class EnviarAvisoTest extends TestCase
 
     public function test_envia_el_aviso_al_email_del_paciente(): void
     {
+        $this->freezeTime();
         Mail::fake();
 
         $estudio = $this->crearEstudio();
@@ -39,13 +41,18 @@ class EnviarAvisoTest extends TestCase
 
         $render = (new AvisoInformeListo($estudio))->render();
 
+        // El correo sólo avisa: datos mínimos + enlace firmado, sin expediente clínico.
         $this->assertStringContainsString('Ana Pérez', $render);
-        $this->assertStringContainsString('Informe de prueba.', $render);
-        $this->assertStringContainsString('Explicación en lenguaje claro', $render);
-        $this->assertStringContainsString('Explicación de prueba para el paciente.', $render);
-        $this->assertStringContainsString('Evolución Favorable / Normal', $render);
+        $this->assertStringContainsString('Electrocardiograma', $render);
         $this->assertStringContainsString('Ver informe online', $render);
-        $this->assertStringNotContainsString('listo para retirar', $render);
+        $this->assertStringContainsString(
+            e(URL::signedRoute('paciente.informe', ['id' => $estudio->id], now()->addDays(7))),
+            $render
+        );
+        $this->assertStringNotContainsString('Informe de prueba.', $render);
+        $this->assertStringNotContainsString('Explicación en lenguaje claro', $render);
+        $this->assertStringNotContainsString('Explicación de prueba para el paciente.', $render);
+        $this->assertStringNotContainsString('Evolución Favorable / Normal', $render);
     }
 
     public function test_no_envia_si_el_paciente_no_tiene_email(): void
@@ -89,6 +96,48 @@ class EnviarAvisoTest extends TestCase
         $response->assertRedirect('/tecnico/estudios');
 
         Mail::assertNothingSent();
+    }
+
+    public function test_segundo_post_no_reenvia_el_aviso_ni_cambia_la_fecha(): void
+    {
+        $this->freezeTime();
+        Mail::fake();
+
+        $estudio = $this->crearEstudio();
+        $usuario = $this->crearUsuario('callcenter');
+
+        $primera = $this->actingAs($usuario)->post(route('callcenter.informes.enviar', $estudio->id));
+        $primera->assertSessionHas('success');
+
+        $fechaOriginal = $estudio->fresh()->aviso_enviado_at;
+
+        $segunda = $this->actingAs($usuario)->post(route('callcenter.informes.enviar', $estudio->id));
+        $segunda->assertSessionHas('error', fn (string $mensaje) => str_contains($mensaje, 'ya fue enviado'));
+
+        Mail::assertSent(AvisoInformeListo::class, 1);
+        $this->assertSame(
+            $fechaOriginal?->toDateTimeString(),
+            $estudio->fresh()->aviso_enviado_at?->toDateTimeString()
+        );
+
+        $listado = $this->actingAs($usuario)->get(route('callcenter.informes'));
+        $listado->assertDontSee('Reenviar informe');
+        $listado->assertSee('Aviso ya enviado');
+    }
+
+    public function test_busqueda_por_dni_no_acepta_comodines(): void
+    {
+        $estudio = $this->crearEstudio();
+        $usuario = $this->crearUsuario('callcenter');
+
+        $valida = $this->actingAs($usuario)->get(route('callcenter.informes', ['dni' => '30111222']));
+        $valida->assertStatus(200);
+        $valida->assertSee('Ana Pérez');
+
+        $comodin = $this->actingAs($usuario)->get(route('callcenter.informes', ['dni' => '%']));
+        $comodin->assertStatus(200);
+        $comodin->assertDontSee('Ana Pérez');
+        $comodin->assertSee('Ingresá un DNI válido');
     }
 
     private function crearEstudio(array $atributos = []): Estudio
