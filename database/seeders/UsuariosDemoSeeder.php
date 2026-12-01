@@ -56,7 +56,7 @@ class UsuariosDemoSeeder extends Seeder
                 ['email' => $datos['email']],
                 [
                     'name' => $datos['name'],
-                    'password' => Hash::make('password'),
+                    'password' => Hash::make(config('app.demo_user_password')),
                     'role' => 'medico',
                     'especialidad_id' => $especialidadId,
                 ]
@@ -76,7 +76,7 @@ class UsuariosDemoSeeder extends Seeder
                 ['email' => $datos['email']],
                 [
                     'name' => $datos['name'],
-                    'password' => Hash::make('password'),
+                    'password' => Hash::make(config('app.demo_user_password')),
                     'role' => 'tecnico',
                 ]
             );
@@ -87,7 +87,7 @@ class UsuariosDemoSeeder extends Seeder
                 ['email' => $datos['email']],
                 [
                     'name' => $datos['name'],
-                    'password' => Hash::make('password'),
+                    'password' => Hash::make(config('app.demo_user_password')),
                     'role' => $datos['role'],
                 ]
             );

@@ -14,7 +14,7 @@ class TecnicoDePruebaSeeder extends Seeder
             ['email' => 'tecnico.prueba@reportflow.local'],
             [
                 'name' => 'Técnico de Prueba',
-                'password' => Hash::make('password'),
+                'password' => Hash::make(config('app.demo_user_password')),
             ]
         );
     }

@@ -319,11 +319,32 @@ Usa las credenciales y el puerto indicados por el proveedor; para SMTP con TLS i
 
 El aviso al paciente se envía desde Call Center, usando **Enviar informe al paciente**, cuando el informe ya está firmado y el paciente tiene un correo válido. Verifica primero el envío con una cuenta de prueba y usa únicamente un proveedor aprobado para información clínica.
 
+### Despliegue de demostración en Render (plan gratis)
+
+El repositorio incluye `render.yaml` y un `Dockerfile` para crear en Render un servicio web y una base PostgreSQL. Esta configuración es para **evaluación con datos ficticios**, no para uso clínico:
+
+- Render Free no tiene disco persistente: los estudios y archivos guardados en el contenedor pueden perderse al reiniciar, suspender o volver a desplegar la aplicación.
+- La base PostgreSQL Free caduca a los 30 días y el servicio web se suspende cuando queda inactivo.
+- El PACS dcm4chee de Docker y el servicio local de Whisper no se despliegan junto con ReportFlow.
+- No cargues datos reales de pacientes en esta demo.
+
+Pasos:
+
+1. Sube estos cambios a la rama `main` de GitHub.
+2. En Render, elige **New > Blueprint**, conecta `Scomes02/ReportFlow` y selecciona `render.yaml`. Confirma la creación del servicio y la base de datos gratuitos en la misma región.
+3. Antes del primer despliegue, completa `APP_KEY` con el resultado de `php artisan key:generate --show` ejecutado desde tu copia local del proyecto. No compartas ni subas esa clave a GitHub.
+4. Completa `APP_URL` con la URL HTTPS que Render asigne al servicio, por ejemplo `https://reportflow-demo.onrender.com`. Si el dominio todavía no aparece, actualízalo en **Environment** después de crear el servicio y vuelve a desplegar.
+5. Render construye la imagen Docker y ejecuta las migraciones al iniciar. La carga de los datos ficticios está desactivada inicialmente. Para habilitarla, configura temporalmente `RENDER_DEMO_SEED=true` en **Environment** y espera a que termine el despliegue; luego vuelve a dejarla en `false`. Las cuentas usan la contraseña aleatoria de `DEMO_USER_PASSWORD` que genera Render. Para probar el inicio de sesión, usa `medico@reportflow.local`; como `MAIL_MAILER=log`, el código de 2FA aparece en los logs de la aplicación y no se envía por correo.
+
+El PACS queda desactivado inicialmente (`DCM4CHEE_ENABLED=false`). Para conectarlo después, Render debe poder alcanzar una instancia externa; `localhost` solo apuntaría al propio contenedor. Configura las URL de PACS indicadas en `config/pacs.php` y habilítalo únicamente cuando hayas validado la conectividad y protegido el acceso. No publiques un PACS clínico directamente en Internet.
+
+Render Free bloquea el envío saliente por los puertos SMTP habituales. Para recibir correos en una demo, configura un proveedor compatible con API HTTPS (por ejemplo, Resend): `MAIL_MAILER=resend`, `RESEND_API_KEY` y un `MAIL_FROM_ADDRESS` verificado. Las direcciones ficticias terminadas en `.local` no reciben correo; para probar la entrega usa una cuenta de correo real controlada por ti. Nunca pongas claves en GitHub.
+
 ### Inicio de sesión demo y pruebas
 
 En entorno local, `APP_2FA_DEMO=true` habilita el código de autocompletado de 2FA en pantalla. El código también se envía por correo según el transporte configurado. No habilites este modo en producción.
 
-Los usuarios demo se crean con contraseña `password` al ejecutar `php artisan migrate --seed`; utilízalos solo en desarrollo o evaluación.
+En local, los usuarios demo se crean con la contraseña `password` al ejecutar `php artisan migrate --seed`; utilízalos solo en desarrollo o evaluación. En Render, el seeder usa la contraseña aleatoria guardada en `DEMO_USER_PASSWORD`.
 
 Para correr las pruebas:
 
@@ -350,9 +371,9 @@ Si deseás utilizar el dictado por voz médico inteligente con IA local:
 
 ---
 
-## 🔑 Roles y credenciales de prueba
+## 🔑 Roles y credenciales de prueba (entorno local)
 
-El seeder del sistema genera automáticamente usuarios con la contraseña común `password`:
+El seeder del sistema genera automáticamente estos usuarios locales con la contraseña común `password`:
 
 | Rol | Correo electrónico | Responsabilidad principal |
 |---|---|---|
