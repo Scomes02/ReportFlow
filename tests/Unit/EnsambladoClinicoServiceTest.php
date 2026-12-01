@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Enums\EstadoEstudio;
 use App\Models\Especialidad;
 use App\Models\Estudio;
 use App\Models\TipoEstudio;
@@ -37,7 +38,7 @@ class EnsambladoClinicoServiceTest extends TestCase
             'paciente_edad' => 45,
             'fecha_estudio' => now(),
             'tipo_estudio_id' => $tipo->id,
-            'estado' => 'pendiente',
+            'estado' => EstadoEstudio::Nuevo->value,
             'tecnico_id' => User::factory()->create(['role' => 'tecnico'])->id,
         ]);
 
@@ -76,7 +77,7 @@ class EnsambladoClinicoServiceTest extends TestCase
             'paciente_edad' => 52,
             'fecha_estudio' => now(),
             'tipo_estudio_id' => $tipo->id,
-            'estado' => 'pendiente',
+            'estado' => EstadoEstudio::Nuevo->value,
             'tecnico_id' => $tecnico->id,
         ]);
 
@@ -116,7 +117,7 @@ class EnsambladoClinicoServiceTest extends TestCase
             'paciente_edad' => 30,
             'fecha_estudio' => now(),
             'tipo_estudio_id' => $tipo->id,
-            'estado' => 'pendiente',
+            'estado' => EstadoEstudio::Nuevo->value,
             'tecnico_id' => $tecnico->id,
         ]);
 

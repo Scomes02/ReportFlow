@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Medico;
 
+use App\Enums\EstadoEstudio;
 use App\Models\Especialidad;
 use App\Models\Estudio;
 use App\Models\TipoEstudio;
@@ -41,7 +42,7 @@ class MosaicoClinicoTest extends TestCase
             'paciente_edad' => 60,
             'fecha_estudio' => now(),
             'tipo_estudio_id' => $tipo->id,
-            'estado' => 'pendiente',
+            'estado' => EstadoEstudio::Nuevo->value,
             'tecnico_id' => $tecnico->id,
         ]);
 

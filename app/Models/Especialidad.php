@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 /**
  * Especialidad médica (Cardiología, Neumonología, ...).
@@ -37,9 +38,17 @@ class Especialidad extends Model
         return $this->hasMany(TipoEstudio::class);
     }
 
-    public function estudios(): HasMany
+    public function estudios(): HasManyThrough
     {
-        return $this->hasMany(Estudio::class);
+        // Los estudios no guardan especialidad_id: se accede a través de tipos_estudio.
+        return $this->hasManyThrough(
+            Estudio::class,
+            TipoEstudio::class,
+            'especialidad_id',
+            'tipo_estudio_id',
+            'id',
+            'id'
+        );
     }
 
     /**

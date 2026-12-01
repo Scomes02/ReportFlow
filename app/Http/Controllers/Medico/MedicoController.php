@@ -47,7 +47,7 @@ class MedicoController extends Controller
                 $query->whereRaw('1 = 0');
             })
             ->orderBy('fecha_estudio', 'desc')
-            ->get();
+            ->paginate(15);
 
         // Mapear cantidad de estudios previos por paciente para el badge del worklist
         $dnis = $estudios->pluck('paciente_dni')->unique()->filter();
@@ -78,7 +78,7 @@ class MedicoController extends Controller
             ->where('medico_id', $medico->id)
             ->where('estado', 'informado')
             ->orderBy('firmado_at', 'desc')
-            ->get();
+            ->paginate(15);
 
         return view('medico.mis-informes', compact('estudios'));
     }
@@ -169,18 +169,7 @@ class MedicoController extends Controller
 
         // Mapeo semáforo de evolución del paciente
         $semaforoInput = $request->input('semaforo_salud') ?? $request->input('semaforo_evolucion', 'favorable');
-        $mapaSemaforoSalud = [
-            'verde' => 'favorable',
-            'favorable' => 'favorable',
-            'azul' => 'estable',
-            'estable' => 'estable',
-            'amarillo' => 'control_requerido',
-            'naranja' => 'control_requerido',
-            'control_requerido' => 'control_requerido',
-            'rojo' => 'atencion_inmediata',
-            'atencion_inmediata' => 'atencion_inmediata',
-        ];
-        $valorSalud = $mapaSemaforoSalud[$semaforoInput] ?? 'favorable';
+        $valorSalud = $this->normalizarSemaforo($semaforoInput);
 
         if (\Illuminate\Support\Facades\Schema::hasColumn('estudios', 'semaforo_salud')) {
             $estudio->semaforo_salud = $valorSalud;
@@ -344,7 +333,7 @@ class MedicoController extends Controller
     /**
      * 8. VISOR DICOM FULLSCREEN / EMBED PROXY
      */
-    public function dicomViewer(int $id): View|RedirectResponse
+    public function dicomViewer(int $id): RedirectResponse
     {
         $estudio = Estudio::findOrFail($id);
 
@@ -352,11 +341,24 @@ class MedicoController extends Controller
             return redirect()->back()->with('error', 'El estudio no posee identificador DICOM (StudyInstanceUID).');
         }
 
-        $viewerUrl = $this->pacsService->obtenerUrlVisor($estudio->study_instance_uid);
-        $ohifUrl = $this->pacsService->obtenerUrlOhif($estudio->study_instance_uid);
-        $pacsInfo = $this->pacsService->consultarEstudio($estudio->study_instance_uid);
+        // No existe la vista 'medico.dicom-viewer': el visor dual está en la
+        // pantalla de informe. Se redirige allí en lugar de devolver un 500.
+        return redirect()->route('medico.estudios.informar', $id);
+    }
 
-        return view('medico.dicom-viewer', compact('estudio', 'viewerUrl', 'ohifUrl', 'pacsInfo'));
+    /**
+     * Convierte los valores históricos del semáforo a los del enum SemaforoSalud.
+     * Evita guardar 'verde'/'rojo' en una columna con cast a enum (ValueError al leer).
+     */
+    private function normalizarSemaforo(?string $valor): string
+    {
+        return match ($valor) {
+            'verde', 'favorable' => 'favorable',
+            'azul', 'estable' => 'estable',
+            'amarillo', 'naranja', 'control_requerido' => 'control_requerido',
+            'rojo', 'atencion_inmediata' => 'atencion_inmediata',
+            default => 'favorable',
+        };
     }
 
     /**
@@ -540,7 +542,7 @@ class MedicoController extends Controller
             'estado' => \App\Enums\EstadoEstudio::Informado,
             'fecha_estudio' => $request->fecha_estudio,
             'informe' => $request->informe ?: 'Estudio previo externo aportado por el paciente para comparativa.',
-            'semaforo_salud' => $request->semaforo_salud ?: 'favorable',
+            'semaforo_salud' => $this->normalizarSemaforo($request->input('semaforo_salud')),
             'medico_id' => auth()->id(),
             'tecnico_id' => null,
             'firmado_at' => $request->fecha_estudio,

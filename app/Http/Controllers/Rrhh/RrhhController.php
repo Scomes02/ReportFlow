@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Especialidad;
 use App\Models\Estudio;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -23,14 +24,8 @@ class RrhhController extends Controller
         $estudiosPendientes = Estudio::where('estado', 'nuevo')->count();
         $estudiosRechazados = Estudio::where('estado', 'rechazado')->count();
 
-        // Especialidades con conteo usando consulta manual
-        $especialidades = Especialidad::all();
-        foreach ($especialidades as $esp) {
-            // Contar estudios informados de esta especialidad
-            $esp->estudios_informados_count = Estudio::whereHas('tipoEstudio', function ($query) use ($esp) {
-                $query->where('especialidad_id', $esp->id);
-            })->where('estado', 'informado')->count();
-        }
+        // Especialidades con conteo de informes en una sola consulta
+        $especialidades = Especialidad::withCount('estudiosInformados')->get();
 
         // Médicos con conteos de informes
         $medicos = User::where('role', 'medico')
@@ -54,13 +49,8 @@ class RrhhController extends Controller
      */
     public function especialidades(): View
     {
-        // Especialidades con conteo manual
-        $especialidades = Especialidad::all();
-        foreach ($especialidades as $esp) {
-            $esp->estudios_informados_count = Estudio::whereHas('tipoEstudio', function ($query) use ($esp) {
-                $query->where('especialidad_id', $esp->id);
-            })->where('estado', 'informado')->count();
-        }
+        // Especialidades con conteo de informes en una sola consulta
+        $especialidades = Especialidad::withCount('estudiosInformados')->get();
 
         return view('rrhh.especialidades', compact('especialidades'));
     }
@@ -90,9 +80,35 @@ class RrhhController extends Controller
                 $query->where('estado', 'informado')
                     ->whereIn('tipo_estudio_id', $tiposEstudioIds);
             }])
-            ->get();
+            ->paginate(15);
 
         return view('rrhh.medicos', compact('especialidad', 'medicos'));
+    }
+
+    /**
+     * Listado paginado de los informes firmados por un médico (buscado por nombre).
+     */
+    public function informesMedico(string $nombre): View|RedirectResponse
+    {
+        $medico = User::where('role', 'medico')
+            ->where('name', $nombre)
+            ->with('especialidad')
+            ->firstOrFail();
+
+        // La vista enlaza "Volver a Médicos" con el slug de la especialidad.
+        if (! $medico->especialidad) {
+            return redirect()
+                ->route('rrhh.especialidades')
+                ->with('error', 'El médico seleccionado no tiene una especialidad asignada.');
+        }
+
+        $informes = Estudio::where('medico_id', $medico->id)
+            ->where('estado', 'informado')
+            ->with('tipoEstudio.especialidad')
+            ->orderByDesc('firmado_at')
+            ->paginate(20);
+
+        return view('rrhh.informes-medico', compact('medico', 'informes'));
     }
 
     /**
