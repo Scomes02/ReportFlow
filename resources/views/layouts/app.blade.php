@@ -13,7 +13,7 @@
 
         <main class="min-w-0 flex-1 flex flex-col md:overflow-y-auto">
             <header class="bg-brandPrimario text-white min-h-16 flex items-center justify-between gap-3 px-4 py-3 sm:px-6 md:h-16 md:py-0 shrink-0 shadow-md">
-                <h1 class="min-w-0 text-base sm:text-lg font-black tracking-tight break-words">@yield('titulo', 'ReportFlow')</h1>
+                <h1 class="min-w-0 text-sm leading-tight sm:text-lg font-black tracking-tight break-words">@yield('titulo', 'ReportFlow')</h1>
                 @include('components.usuario-menu')
             </header>
 
@@ -23,7 +23,7 @@
                 </div>
             @endif
 
-            <div class="min-w-0 p-4 sm:p-6">
+            <div class="min-w-0 p-3 sm:p-6">
                 @yield('contenido')
             </div>
         </main>

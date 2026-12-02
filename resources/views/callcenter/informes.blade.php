@@ -33,20 +33,20 @@
 
     <form method="GET" action="{{ route('callcenter.informes') }}" class="w-full max-w-md flex flex-col sm:flex-row gap-2">
         <input type="text" name="dni" value="{{ $dni }}" placeholder="Buscar por DNI del paciente..."
-               class="w-full sm:flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-brandPrimario focus:outline-none">
+               class="w-full min-h-11 sm:flex-1 border border-gray-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-brandPrimario/20 focus:border-brandPrimario focus:outline-none">
         <button type="submit"
-                class="bg-brandPrimario hover:opacity-90 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm">
+                class="min-h-11 bg-brandPrimario hover:opacity-90 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-sm">
             <i class="fas fa-search mr-1"></i> Buscar
         </button>
         @if($dni !== '')
             <a href="{{ route('callcenter.informes') }}"
-               class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-lg text-sm font-bold">
+               class="min-h-11 inline-flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-xl text-sm font-bold">
                 Limpiar
             </a>
         @endif
     </form>
 
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <div class="hidden md:block bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto">
         <table class="w-full min-w-[700px] text-left">
             <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
@@ -156,6 +156,106 @@
             </tbody>
         </table>
         </div>
+    </div>
+
+    <div class="space-y-3 md:hidden">
+        @forelse ($informes as $informe)
+            <article class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm" x-data="{ modalAbierto: false }">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-mono text-gray-400">DNI {{ $informe->paciente_dni }}</p>
+                        <h3 class="mt-1 break-words text-base font-bold leading-snug text-brandPrimario">{{ $informe->paciente_nombre }}</h3>
+                    </div>
+                    @if($informe->aviso_enviado_at)
+                        <span class="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">Enviado</span>
+                    @else
+                        <span class="shrink-0 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700">Listo</span>
+                    @endif
+                </div>
+
+                <div class="mt-3 space-y-2 border-t border-gray-100 pt-3 text-sm">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Estudio</p>
+                        <p class="font-medium text-gray-800">{{ $informe->tipoEstudio->nombre ?? 'N/A' }}</p>
+                    </div>
+                    <div class="flex items-start justify-between gap-3 text-xs">
+                        <span class="text-gray-400">Médico</span>
+                        <span class="text-right font-medium text-gray-700">{{ $informe->medico->name ?? 'Sin asignar' }}</span>
+                    </div>
+                    <div class="flex items-start justify-between gap-3 text-xs">
+                        <span class="text-gray-400">Fecha de firma</span>
+                        <time class="text-right text-gray-700">{{ $informe->firmado_at?->format('d/m/Y - H:i') ?? 'N/A' }}</time>
+                    </div>
+                </div>
+
+                <div class="mt-4 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
+                    <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('paciente.informe', ['id' => $informe->id], now()->addDays(7)) }}"
+                       target="_blank" rel="noopener noreferrer"
+                       class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700">
+                        <i class="fas fa-eye" aria-hidden="true"></i> Ver informe
+                    </a>
+                    <button type="button" @click="modalAbierto = true"
+                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brandSecundario px-3 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90">
+                        <i class="fas fa-address-card" aria-hidden="true"></i> Contacto y envío
+                    </button>
+                </div>
+
+                <template x-teleport="body">
+                    <div x-show="modalAbierto" x-cloak
+                         class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 sm:p-4">
+                        <div @click.outside="modalAbierto = false"
+                             class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-gray-100 bg-white text-start shadow-2xl">
+                            <div class="flex items-center justify-between bg-brandPrimario px-4 py-3.5 text-white sm:px-5">
+                                <h3 class="text-sm font-bold">Contacto del paciente</h3>
+                                <button type="button" @click="modalAbierto = false" aria-label="Cerrar"
+                                        class="rounded-lg px-2 py-1 text-xl leading-none text-white/80 hover:bg-white/10 hover:text-white">&times;</button>
+                            </div>
+                            <div class="space-y-4 p-4 sm:p-5">
+                                <div class="space-y-2 rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm">
+                                    <p><strong>{{ $informe->paciente_nombre }}</strong></p>
+                                    <p class="text-xs text-gray-600">DNI: {{ $informe->paciente_dni }}</p>
+                                    <p class="break-all text-xs text-gray-600">{{ $informe->paciente_email ?? 'Sin email cargado' }}</p>
+                                    <p class="text-xs text-gray-600">{{ $informe->paciente_telefono ?? 'Sin teléfono cargado' }}</p>
+                                </div>
+                                <p class="text-xs leading-relaxed text-gray-500">
+                                    El informe médico se enviará al correo del paciente. Verificá que la dirección sea correcta antes de confirmar.
+                                </p>
+                                @if($informe->aviso_enviado_at)
+                                    <p class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+                                        Informe enviado el {{ $informe->aviso_enviado_at->format('d/m/Y - H:i') }}.
+                                    </p>
+                                @endif
+                                <div class="flex flex-col-reverse gap-2 border-t border-gray-100 pt-3 sm:flex-row sm:justify-end">
+                                    <button type="button" @click="modalAbierto = false"
+                                            class="min-h-11 rounded-xl px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100">Cerrar</button>
+                                    @unless($informe->aviso_enviado_at)
+                                        @if($informe->paciente_email)
+                                            <form method="POST" action="{{ route('callcenter.informes.enviar', $informe->id) }}">
+                                                @csrf
+                                                <button type="submit"
+                                                        class="min-h-11 w-full rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 sm:w-auto">
+                                                    <i class="fas fa-paper-plane mr-1" aria-hidden="true"></i> Enviar informe
+                                                </button>
+                                            </form>
+                                        @else
+                                            <p class="self-center text-xs font-semibold text-red-600">Falta cargar el email</p>
+                                        @endif
+                                    @endunless
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </article>
+        @empty
+            <div class="rounded-2xl border border-gray-200 bg-white px-4 py-10 text-center text-sm text-gray-500 shadow-sm">
+                @if($dni !== '')
+                    No se encontró ningún informe cerrado para el DNI "{{ $dni }}".
+                @else
+                    Todavía no hay informes firmados en el sistema.
+                @endif
+            </div>
+        @endforelse
     </div>
 
     <div class="mt-2">

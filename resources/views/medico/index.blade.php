@@ -36,8 +36,8 @@
     {{-- Encabezado de la Sección con indicador de conectividad PACS --}}
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-            <div class="flex items-center gap-2">
-                <h2 class="text-xl font-bold text-slate-800 tracking-tight">Worklist de Estudios Pendientes</h2>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">Worklist de Estudios Pendientes</h2>
                 @if($medico->especialidad)
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-[#003764] border border-blue-200">
                         {{ $medico->especialidad->nombre }}
@@ -66,7 +66,7 @@
     </div>
 
     {{-- Tabla de Estudios estilo UI Médica --}}
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200/80 overflow-hidden">
+    <div class="hidden md:block bg-white rounded-xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[820px] text-left border-collapse">
                 <thead>
@@ -156,6 +156,66 @@
                 </tbody>
             </table>
         </div>
+    </div>
+
+    <div class="space-y-3 md:hidden">
+        @forelse ($estudios as $estudio)
+            @php $cantPrev = $conteoPreviosPorDni[$estudio->paciente_dni] ?? 0; @endphp
+            <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-mono text-slate-400">Estudio #{{ $estudio->id }}</p>
+                        <h3 class="mt-1 break-words text-base font-bold leading-snug text-slate-900">{{ $estudio->paciente_nombre }}</h3>
+                        <p class="mt-1 text-xs text-slate-500">DNI {{ $estudio->paciente_dni }} · {{ $estudio->paciente_edad }} años</p>
+                    </div>
+                    <span class="shrink-0 inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold {{ $estudio->estado->badgeClasses() }}">
+                        {{ $estudio->estado->label() }}
+                    </span>
+                </div>
+
+                <div class="mt-3 border-t border-slate-100 pt-3">
+                    <p class="text-sm font-semibold text-slate-800">{{ $estudio->tipoEstudio->nombre ?? 'Estudio' }}</p>
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        @if($estudio->region_anatomica_efectiva)
+                            <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-medium text-slate-600">🎯 {{ $estudio->region_anatomica_efectiva }}</span>
+                        @endif
+                        @if($estudio->tieneDicom())
+                            <span class="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-indigo-700">DICOM {{ $estudio->modalidad ?? 'CR' }}</span>
+                        @elseif($estudio->archivos->isNotEmpty())
+                            <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] text-slate-600">{{ $estudio->archivos->count() }} archivo(s)</span>
+                        @endif
+                        @if($cantPrev > 0)
+                            <span class="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[10px] font-semibold text-sky-700">{{ $cantPrev }} estudio(s) previo(s)</span>
+                        @endif
+                    </div>
+                </div>
+
+                <dl class="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs">
+                    <div>
+                        <dt class="text-slate-400">Fecha y hora</dt>
+                        <dd class="mt-0.5 font-medium text-slate-700">{{ $estudio->fecha_estudio->format('d/m/Y - H:i') }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt class="text-slate-400">Técnico</dt>
+                        <dd class="mt-0.5 break-words font-medium text-slate-700">{{ $estudio->tecnico_nombre }}</dd>
+                    </div>
+                </dl>
+
+                <a href="{{ route('medico.estudios.informar', $estudio->id) }}"
+                   class="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-red-700">
+                    <i class="fas fa-eye" aria-hidden="true"></i>
+                    Revisar estudio
+                </a>
+            </article>
+        @empty
+            <div class="rounded-2xl border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500 shadow-sm">
+                @if($medico->especialidad)
+                    No hay estudios pendientes de {{ $medico->especialidad->nombre }} en este momento.
+                @else
+                    No hay estudios disponibles para informar.
+                @endif
+            </div>
+        @endforelse
     </div>
 </div>
 @endsection

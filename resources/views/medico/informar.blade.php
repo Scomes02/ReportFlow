@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('titulo', 'ReportFlow — Diagnóstico Multidisciplinario e Informe Dual')
+@section('titulo', 'Informe del Estudio')
 
 @section('contenido')
 @php
@@ -455,7 +455,7 @@
         <div class="lg:col-span-7 xl:col-span-8 flex flex-col space-y-3">
             
             {{-- TARJETA DEL VISOR --}}
-            <div class="medical-viewer-card bg-slate-950 rounded-xl border border-slate-800 shadow-md overflow-hidden flex flex-col min-h-[480px] h-[520px] sm:min-h-[600px] sm:h-[680px]"
+            <div class="medical-viewer-card bg-slate-950 rounded-xl border border-slate-800 shadow-md overflow-hidden flex flex-col min-h-[480px] h-[640px] sm:min-h-[600px] sm:h-[680px]"
                  style="position: relative; background-color: #020617;">
                 
                 {{-- Barra de Herramientas Superior del Visor --}}

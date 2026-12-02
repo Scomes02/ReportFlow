@@ -13,7 +13,7 @@
         </button>
     </div>
 
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <div class="hidden md:block bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto">
         <table class="w-full min-w-[640px] text-left">
             <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
@@ -74,6 +74,50 @@
             </tbody>
         </table>
         </div>
+    </div>
+
+    <div class="space-y-3 md:hidden">
+        @forelse ($estudios as $estudio)
+            <article class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm" x-data="{ verMotivo: false }">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 class="break-words text-base font-bold leading-snug text-brandPrimario">{{ $estudio->paciente_nombre }}</h2>
+                        <p class="mt-1 text-xs font-mono text-gray-500">DNI {{ $estudio->paciente_dni }}</p>
+                    </div>
+                    <span class="shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold {{ $estudio->estado->badgeClasses() }}">
+                        {{ $estudio->estado->label() }}
+                    </span>
+                </div>
+                <p class="mt-3 border-t border-gray-100 pt-3 text-sm font-semibold text-slate-800">{{ $estudio->tipoEstudio->nombre }}</p>
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                    @if($estudio->es_externo)
+                        <span class="rounded-full border border-purple-200 bg-purple-50 px-2.5 py-1 text-[10px] font-bold text-purple-700">
+                            Externo{{ $estudio->institucion_origen ? ': '.$estudio->institucion_origen : '' }}
+                        </span>
+                    @endif
+                    @if($estudio->tieneDicom())
+                        <span class="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-indigo-700">DICOM {{ $estudio->modalidad ?? 'CR' }}</span>
+                    @endif
+                </div>
+                <div class="mt-3 flex items-center justify-between gap-2 border-t border-gray-100 pt-3 text-xs text-gray-500">
+                    <span>Fecha del estudio</span>
+                    <time class="font-medium text-gray-700">{{ $estudio->fecha_estudio->format('d/m/Y - H:i') }}</time>
+                </div>
+                @if ($estudio->estado === \App\Enums\EstadoEstudio::Rechazado && $estudio->motivo_rechazo)
+                    <button @click="verMotivo = !verMotivo" type="button"
+                            class="mt-3 text-xs font-semibold text-red-600 underline">
+                        <span x-text="verMotivo ? 'Ocultar motivo' : 'Ver motivo de rechazo'"></span>
+                    </button>
+                    <div x-show="verMotivo" x-cloak class="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                        {{ $estudio->motivo_rechazo }}
+                    </div>
+                @endif
+            </article>
+        @empty
+            <div class="rounded-2xl border border-gray-200 bg-white px-4 py-10 text-center text-sm text-gray-500 shadow-sm">
+                Todavía no cargaste ningún estudio.
+            </div>
+        @endforelse
     </div>
 
     {{ $estudios->links() }}
