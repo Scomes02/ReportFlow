@@ -102,7 +102,8 @@
                 <i class="fas fa-file-medical text-brandPrimario mr-2"></i> Últimos Informes Firmados
             </span>
         </div>
-        <table class="w-full text-left">
+        <div class="overflow-x-auto">
+        <table class="w-full min-w-[680px] text-left">
             <thead class="bg-gray-50 border-b border-gray-200">
                 <tr class="text-gray-500 text-[10px] uppercase font-bold">
                     <th class="px-4 py-3">ID Estudio</th>
@@ -136,6 +137,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 @endsection

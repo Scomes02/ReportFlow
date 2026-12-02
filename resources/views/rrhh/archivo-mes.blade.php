@@ -59,7 +59,7 @@
     <!-- Tabla de Informes del Mes -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left">
+            <table class="w-full min-w-[760px] text-left">
                 <thead class="bg-gray-50 border-b border-gray-200">
                     <tr class="text-gray-500 text-[10px] uppercase font-bold">
                         <th class="px-4 py-3">ID</th>

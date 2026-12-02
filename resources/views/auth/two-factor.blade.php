@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="h-full">
+<html lang="es" class="min-h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,18 +7,18 @@
     <title>Verificación de Seguridad - ReportFlow</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full bg-gray-100 font-sans text-brandTexto">
+<body class="min-h-full bg-gray-100 font-sans text-brandTexto">
     <div class="min-h-screen flex items-center justify-center p-4">
         <div class="w-full max-w-md" style="max-width: 520px;">
             <!-- Logo -->
             <div class="text-center mb-8">
-                <img src="{{ asset('images/logo-hu-uso-diario.png') }}" alt="Hospital Universitario" class="h-14 mx-auto mb-4">
-                <h1 class="text-3xl font-black text-brandPrimario">ReportFlow</h1>
+                <img src="{{ asset('images/logo-hu-uso-diario.png') }}" alt="Hospital Universitario" class="h-12 sm:h-14 max-w-full mx-auto mb-4 object-contain">
+                <h1 class="text-2xl sm:text-3xl font-black text-brandPrimario">ReportFlow</h1>
                 <p class="text-gray-500 text-sm mt-1">Hospital Universitario &bull; UNCuyo</p>
             </div>
 
             <!-- Tarjeta de Verificación 2FA -->
-            <div class="bg-white rounded-2xl shadow-xl p-8">
+            <div class="bg-white rounded-2xl shadow-xl p-5 sm:p-8">
                 <div class="text-center mb-6">
                     <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-50 text-brandPrimario mb-3">
                         <i class="fas fa-shield-alt text-xl"></i>
@@ -96,7 +96,7 @@
                 @endif
 
                 <!-- Acciones secundarias -->
-                <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+                <div class="mt-6 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-gray-500">
                     <form method="POST" action="{{ route('2fa.resend') }}">
                         @csrf
                         <button type="submit" class="text-brandPrimario hover:underline font-semibold cursor-pointer">

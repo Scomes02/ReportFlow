@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="h-full">
+<html lang="es" class="min-h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,18 +7,18 @@
     <title>Login - ReportFlow</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full bg-gray-100 font-sans text-brandTexto">
+<body class="min-h-full bg-gray-100 font-sans text-brandTexto">
     <div class="min-h-screen flex items-center justify-center p-4">
         <div class="w-full max-w-md" style="max-width: 520px;">
             <!-- Logo -->
             <div class="text-center mb-8">
-                <img src="{{ asset('images/logo-hu-uso-diario.png') }}" alt="Hospital Universitario" class="h-14 mx-auto mb-4">
-                <h1 class="text-3xl font-black text-brandPrimario">ReportFlow</h1>
+                <img src="{{ asset('images/logo-hu-uso-diario.png') }}" alt="Hospital Universitario" class="h-12 sm:h-14 max-w-full mx-auto mb-4 object-contain">
+                <h1 class="text-2xl sm:text-3xl font-black text-brandPrimario">ReportFlow</h1>
                 <p class="text-gray-500 text-sm mt-1">Sistema de Gestión de Estudios Clínicos</p>
             </div>
 
             <!-- Formulario de Login -->
-            <div class="bg-white rounded-2xl shadow-xl p-8">
+            <div class="bg-white rounded-2xl shadow-xl p-5 sm:p-8">
                 <h2 class="text-xl font-bold text-gray-800 mb-6 text-center">Iniciar Sesión</h2>
 
                 @if($errors->any())
@@ -78,7 +78,7 @@
                     <p class="text-xs text-gray-500 text-center mb-3">
                         <i class="fas fa-key text-amber-500 mr-1"></i> Credenciales de prueba <span class="text-gray-400" style="font-size: 10px;">(clic para autocompletar)</span>
                     </p>
-                    <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                         <div onclick="document.querySelector('input[name=email]').value='tecnico.prueba@reportflow.local'; document.querySelector('input[name=password]').value='password';"
                              title="Clic para usar credenciales de Técnico"
                              class="bg-gray-50 hover:bg-blue-50/70 hover:border-brandPrimario/50 p-2.5 rounded-lg border border-gray-200 transition-all cursor-pointer select-none">
@@ -103,7 +103,7 @@
                             <span class="font-bold text-brandPrimario block text-xs">Call Center:</span>
                             <span class="text-gray-600 font-mono block" style="font-size: 11px; word-break: break-all; margin-top: 2px;">callcenter@reportflow.local</span>
                         </div>
-                        <div class="bg-gray-50 p-2 rounded-lg border border-gray-200 col-span-2 text-center text-xs text-gray-500">
+                        <div class="bg-gray-50 p-2 rounded-lg border border-gray-200 sm:col-span-2 text-center text-xs text-gray-500">
                             Contraseña: <strong class="text-gray-700 font-mono">password</strong>
                         </div>
                     </div>

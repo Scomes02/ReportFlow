@@ -4,7 +4,7 @@
 
 @section('contenido')
 <div class="space-y-6">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
             <a href="{{ route('rrhh.medicos', $medico->especialidad->slug ?? '') }}" 
                class="text-xs text-gray-500 hover:text-brandPrimario font-bold flex items-center mb-2">
@@ -19,7 +19,8 @@
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <table class="w-full text-left">
+        <div class="overflow-x-auto">
+        <table class="w-full min-w-[720px] text-left">
             <thead class="bg-gray-50 border-b border-gray-200">
                 <tr class="text-gray-500 text-[10px] uppercase font-bold">
                     <th class="px-4 py-3">ID Estudio</th>
@@ -53,6 +54,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 
     <div class="mt-4">

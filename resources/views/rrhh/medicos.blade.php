@@ -15,7 +15,8 @@
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <table class="w-full text-left">
+        <div class="overflow-x-auto">
+        <table class="w-full min-w-[640px] text-left">
             <thead class="bg-gray-50 border-b border-gray-200">
                 <tr class="text-gray-500 text-[10px] uppercase font-bold">
                     <th class="px-6 py-3">Médico</th>
@@ -50,6 +51,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 @endsection

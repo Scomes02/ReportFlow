@@ -13,3 +13,16 @@
 @tailwind utilities;
 
 [x-cloak]{display:none!important}
+
+@media (max-width: 639px) {
+    .medical-viewer-content.is-comparison {
+        flex-direction: column !important;
+    }
+
+    .medical-viewer-content.is-comparison .medical-viewer-panel {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 50% !important;
+        flex: 0 0 50% !important;
+    }
+}

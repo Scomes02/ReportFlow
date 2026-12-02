@@ -455,8 +455,8 @@
         <div class="lg:col-span-7 xl:col-span-8 flex flex-col space-y-3">
             
             {{-- TARJETA DEL VISOR --}}
-            <div class="bg-slate-950 rounded-xl border border-slate-800 shadow-md overflow-hidden flex flex-col"
-                 style="position: relative; min-height: 600px; height: 680px; background-color: #020617;">
+            <div class="medical-viewer-card bg-slate-950 rounded-xl border border-slate-800 shadow-md overflow-hidden flex flex-col min-h-[480px] h-[520px] sm:min-h-[600px] sm:h-[680px]"
+                 style="position: relative; background-color: #020617;">
                 
                 {{-- Barra de Herramientas Superior del Visor --}}
                 <div class="bg-slate-900 text-white px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 border-b border-slate-800 select-none text-xs">
@@ -518,12 +518,13 @@
                 </div>
 
                 {{-- CONTENIDO DEL VISOR: MODO SIMPLE O COMPARATIVO LADO A LADO (1x2) --}}
-                <div class="flex-1 bg-black relative overflow-hidden flex items-stretch"
-                     style="position: relative; height: 100%; min-height: 520px; background-color: #000000; display: flex; flex-direction: row;">
+                <div :class="modoComparativo ? 'is-comparison' : ''"
+                     class="medical-viewer-content flex-1 min-h-0 bg-black relative overflow-hidden flex items-stretch"
+                     style="position: relative; height: 100%; background-color: #000000; display: flex; flex-direction: row;">
                     
                     {{-- PANEL 1: ESTUDIO ACTUAL (IZQUIERDA) --}}
                     <div :class="modoComparativo ? 'w-1/2 border-r border-slate-800' : 'w-full'"
-                         class="relative h-full flex items-center justify-center overflow-hidden transition-all duration-200"
+                         class="medical-viewer-panel relative h-full flex items-center justify-center overflow-hidden transition-all duration-200"
                          style="position: relative; height: 100%; overflow: hidden; background-color: #000000;"
                          :style="modoComparativo ? 'width: 50%; flex: 0 0 50%; max-width: 50%;' : 'width: 100%; flex: 1 1 100%; max-width: 100%;'">
                         
@@ -572,7 +573,7 @@
 
                     {{-- PANEL 2: ESTUDIO PREVIO COMPARATIVO (DERECHA, MODO 1x2) --}}
                     <div x-show="modoComparativo" x-cloak
-                         class="w-1/2 relative h-full flex items-center justify-center overflow-hidden bg-slate-950"
+                         class="medical-viewer-panel w-1/2 relative h-full flex items-center justify-center overflow-hidden bg-slate-950"
                          style="position: relative; height: 100%; overflow: hidden; background-color: #020617; width: 50%; flex: 0 0 50%; max-width: 50%;">
                         
                         <template x-if="estudioPrevioSeleccionado">
@@ -1194,7 +1195,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {{-- Fecha histórica del estudio --}}
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">
@@ -1249,7 +1250,7 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1">
                         Estado Clínico / Semáforo de Salud Registrado en ese Estudio
                     </label>
-                    <div class="grid grid-cols-4 gap-2">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         <label class="flex items-center gap-1.5 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs">
                             <input type="radio" name="semaforo_salud" value="favorable" checked class="text-emerald-600 focus:ring-emerald-500">
                             <span>🟢 Favorable</span>

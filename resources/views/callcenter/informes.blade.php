@@ -31,9 +31,9 @@
         </div>
     @endif
 
-    <form method="GET" action="{{ route('callcenter.informes') }}" class="flex gap-2 max-w-md">
+    <form method="GET" action="{{ route('callcenter.informes') }}" class="w-full max-w-md flex flex-col sm:flex-row gap-2">
         <input type="text" name="dni" value="{{ $dni }}" placeholder="Buscar por DNI del paciente..."
-               class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-brandPrimario focus:outline-none">
+               class="w-full sm:flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-brandPrimario focus:outline-none">
         <button type="submit"
                 class="bg-brandPrimario hover:opacity-90 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm">
             <i class="fas fa-search mr-1"></i> Buscar
@@ -47,7 +47,8 @@
     </form>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <table class="w-full text-left">
+        <div class="overflow-x-auto">
+        <table class="w-full min-w-[700px] text-left">
             <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
                 <tr>
                     <th class="px-4 py-3">Paciente</th>
@@ -154,6 +155,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 
     <div class="mt-2">

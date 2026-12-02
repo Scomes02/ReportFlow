@@ -68,7 +68,7 @@
     {{-- Tabla de Estudios estilo UI Médica --}}
     <div class="bg-white rounded-xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full min-w-[820px] text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50/70 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         <th class="px-4 py-3.5">ID ESTUDIO</th>

@@ -5,16 +5,17 @@
 @section('contenido')
 <div x-data="{ modalAbierto: false }">
 
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
         <p class="text-sm text-gray-500">Historial de estudios subidos y derivados a especialidad.</p>
         <button @click="modalAbierto = true"
-                class="bg-brandSecundario hover:opacity-90 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm">
+                class="w-full sm:w-auto bg-brandSecundario hover:opacity-90 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm">
             + Nuevo Estudio
         </button>
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <table class="w-full text-left">
+        <div class="overflow-x-auto">
+        <table class="w-full min-w-[640px] text-left">
             <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
                 <tr>
                     <th class="px-4 py-3">Paciente</th>
@@ -72,6 +73,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 
     {{ $estudios->links() }}
@@ -87,7 +89,7 @@
             </div>
 
             <form method="POST" action="{{ route('tecnico.estudios.store') }}"
-                  enctype="multipart/form-data" class="p-6 space-y-4"
+                  enctype="multipart/form-data" class="p-4 sm:p-6 space-y-4"
                   x-data="{ origen: 'archivo', studyUid: '' }">
                 @csrf
 
@@ -97,7 +99,7 @@
                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-brandSecundario focus:outline-none">
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="paciente_dni" class="block text-xs font-bold text-gray-600 mb-1">DNI</label>
                         <input type="text" id="paciente_dni" name="paciente_dni" required
@@ -110,7 +112,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="paciente_telefono" class="block text-xs font-bold text-gray-600 mb-1">Teléfono (opcional)</label>
                         <input type="text" id="paciente_telefono" name="paciente_telefono" placeholder="261 555-1234"
@@ -180,8 +182,8 @@
                             <strong>Servidor dcm4chee-arc-light:</strong> Podés vincular el estudio mediante su <code>StudyInstanceUID</code> para que el médico visualice las series DICOM directamente desde el visor.
                         </div>
 
-                        <div class="grid grid-cols-3 gap-2">
-                            <div class="col-span-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div class="sm:col-span-2">
                                 <label for="study_instance_uid" class="block text-[11px] font-bold text-slate-700 mb-1">StudyInstanceUID</label>
                                 <input type="text" id="study_instance_uid" name="study_instance_uid" x-model="studyUid"
                                        placeholder="1.2.840.113619.2.55.3..."
